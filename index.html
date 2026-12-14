@@ -3,25 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#d90429" />
-  <title>MSMI Music Turbo</title>
+  <meta name="theme-color" content="#0b101b" />
+  <title>MSMI MUSIC — Hi-Fi Live Streaming & Tamil Lyrics</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
   <link rel="preconnect" href="https://archive.org" crossorigin />
-  <link rel="dns-prefetch" href="https://archive.org" />
+  <link rel="preconnect" href="https://lrclib.net" crossorigin />
+  <link rel="preconnect" href="https://itunes.apple.com" crossorigin />
   <style>
     :root {
-      --bg: #ffffff;
-      --bg-soft: #fcf8f9;
-      --surface: rgba(255, 255, 255, 0.88);
-      --surface-red: #fff1f3;
-      --primary: #d90429;
-      --primary-light: #ff2a4b;
-      --primary-dark: #9e001b;
-      --primary-glow: rgba(217, 4, 41, 0.35);
-      --text: #141416;
-      --muted: #64748b;
-      --border: #f3d0d7;
-      --glass-border: rgba(217, 4, 41, 0.16);
+      --bg-deep: #090d16;
+      --bg-sidebar: #0f1626;
+      --bg-card: #161d2d;
+      --bg-card-hover: #1e273b;
+      --bg-player: #111622;
+      --accent: #ef233c;
+      --accent-bright: #ff3b54;
+      --accent-glow: rgba(239, 35, 60, 0.38);
+      --blue-card: #2563eb;
+      --green-live: #22c55e;
+      --text: #f8fafc;
+      --text-dim: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(239, 35, 60, 0.35);
     }
 
     * {
@@ -33,896 +37,948 @@
     }
 
     body {
-      background: radial-gradient(circle at top right, #ffe3e9 0%, #ffffff 42%, #fafafa 100%);
+      background: radial-gradient(circle at 20% 0%, #162038 0%, #090d16 55%, #060910 100%);
       color: var(--text);
-      display: flex;
-      flex-direction: column;
       height: 100vh;
       overflow: hidden;
-      position: relative;
+      display: flex;
+      flex-direction: column;
     }
 
-    /* Ambient Red Edge Glow Effect when Playing */
-    body::before {
+    /* Subtle Ambient Edge Glow when Playing */
+    body::after {
       content: "";
       position: fixed;
       inset: 0;
       pointer-events: none;
-      box-shadow: inset 0 0 0px rgba(217, 4, 41, 0);
+      box-shadow: inset 0 0 0px rgba(239, 35, 60, 0);
       transition: box-shadow 0.5s ease;
       z-index: 999;
     }
-    body.is-playing::before {
-      box-shadow: inset 0 0 26px rgba(217, 4, 41, 0.38);
-      animation: edgePulse 2.4s infinite alternate ease-in-out;
-    }
-    @keyframes edgePulse {
-      0% { box-shadow: inset 0 0 16px rgba(217, 4, 41, 0.25); }
-      100% { box-shadow: inset 0 0 34px rgba(217, 4, 41, 0.5); }
+    body.is-playing::after {
+      box-shadow: inset 0 0 28px rgba(239, 35, 60, 0.28);
     }
 
-    /* Header */
-    header {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--glass-border);
-      padding: 12px 16px;
-      z-index: 30;
+    svg.ico {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
     }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    .brand-logo {
-      width: 35px;
-      height: 35px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #ff2a4b, #d90429);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 1rem;
-      box-shadow: 0 4px 14px var(--primary-glow);
-    }
-
-    .brand-title {
-      font-size: 1.12rem;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-    .brand-title span { color: var(--primary); }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    /* UNIQUE DESIGNER BUTTONS (Cyber-Cut / Glassmorphic / Neon-Border / Magnetic) */
-    .cyber-btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      color: var(--primary);
-      background: rgba(255, 255, 255, 0.9);
-      border: 1.5px solid var(--primary);
-      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-      cursor: pointer;
-      transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-      overflow: hidden;
-    }
-    .cyber-btn::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(120deg, transparent, rgba(217, 4, 41, 0.15), transparent);
-      transform: translateX(-100%);
-      transition: transform 0.45s ease;
-    }
-    .cyber-btn:hover::before { transform: translateX(100%); }
-    .cyber-btn:active { transform: scale(0.93); }
-
-    .cyber-btn.solid {
-      background: linear-gradient(135deg, #ff2a4b 0%, #d90429 100%);
-      color: #fff;
-      border: none;
-      box-shadow: 0 6px 18px var(--primary-glow);
-    }
-
-    /* Turbo Boost Unique Pill Button with Animated Ring */
-    .turbo-btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: 14px 4px 14px 4px;
-      background: #141416;
-      color: #fff;
-      border: 1.5px solid #ff2a4b;
-      font-size: 0.76rem;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(217, 4, 41, 0.28);
-      transition: all 0.22s ease;
-    }
-    .turbo-btn.active {
-      background: linear-gradient(135deg, #ff2a4b, #b80020);
-      box-shadow: 0 0 18px rgba(255, 42, 75, 0.65);
-      animation: turboPulse 1.5s infinite alternate;
-    }
-    @keyframes turboPulse {
-      from { transform: scale(1); }
-      to { transform: scale(1.03); }
-    }
-
-    /* Search & Filter Row */
-    .search-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .search-box {
-      position: relative;
-      flex: 1;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 9px 12px 9px 34px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(255,255,255,0.96);
-      font-size: 0.86rem;
-      color: var(--text);
-      outline: none;
-      transition: all 0.2s;
-    }
-    .search-box input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(217, 4, 41, 0.12);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted);
-      font-size: 0.85rem;
-      pointer-events: none;
-    }
-
-    /* Navigation Tabs */
-    .nav-tabs {
-      display: flex;
-      gap: 6px;
-      margin-top: 10px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .nav-tabs::-webkit-scrollbar { display: none; }
-
-    .tab-btn {
-      padding: 6px 13px;
-      border-radius: 12px 4px 12px 4px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--muted);
-      font-size: 0.77rem;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .tab-btn.active {
-      background: linear-gradient(135deg, #ff2a4b, #d90429);
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 4px 12px var(--primary-glow);
-    }
-
-    /* Live Download Manager Drawer / Progress Card */
-    .dl-manager {
-      display: none;
-      background: linear-gradient(135deg, #18181b 0%, #271015 100%);
-      color: #fff;
-      padding: 12px 16px;
-      border-bottom: 1px solid rgba(255, 42, 75, 0.35);
-      z-index: 29;
-      animation: slideDown 0.25s ease;
-    }
-    .dl-manager.active { display: block; }
-
-    .dl-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      gap: 8px;
-    }
-    .dl-title {
-      font-size: 0.8rem;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      flex: 1;
-    }
-    .dl-speed-badge {
-      background: rgba(255, 42, 75, 0.22);
-      border: 1px solid #ff2a4b;
-      color: #ff6b81;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
+    svg.ico-fill {
+      width: 17px;
+      height: 17px;
+      fill: currentColor;
+      stroke: none;
       flex-shrink: 0;
     }
 
-    .dl-bar-wrap {
-      width: 100%;
-      height: 7px;
-      background: rgba(255,255,255,0.14);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-bottom: 5px;
-    }
-    .dl-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #ff2a4b, #ff758f, #ff2a4b);
-      background-size: 200% 100%;
-      animation: shimmerBar 1.2s linear infinite;
-      border-radius: 99px;
-      transition: width 0.12s linear;
-    }
-    @keyframes shimmerBar {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    .dl-stats {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.7rem;
-      color: #d1d5db;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Multi-Select Action Bar */
-    .select-toolbar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #141416;
-      color: #fff;
-      padding: 9px 14px;
-      font-size: 0.78rem;
-      z-index: 28;
-      animation: slideDown 0.2s ease;
-    }
-    .select-toolbar.show { display: flex; }
-    @keyframes slideDown {
-      from { transform: translateY(-10px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .select-actions { display: flex; gap: 6px; }
-    .sel-btn {
-      border: none;
-      padding: 6px 10px;
-      border-radius: 8px 3px 8px 3px;
-      font-size: 0.73rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .sel-btn.red { background: var(--primary); color: #fff; }
-    .sel-btn.ghost { background: rgba(255,255,255,0.14); color: #fff; }
-
-    /* Main Scrollable Area */
-    main {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px 16px 128px;
-    }
-
-    /* Hero Banner */
-    .hero-card {
-      background: linear-gradient(135deg, #e0072d 0%, #850016 100%);
-      border-radius: 22px 8px 22px 8px;
-      padding: 16px;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 12px 28px rgba(217, 4, 41, 0.26);
-      position: relative;
-      overflow: hidden;
-    }
-    .hero-card::after {
-      content: "";
-      position: absolute;
-      width: 150px;
-      height: 150px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.08);
-      right: -30px;
-      top: -40px;
-      pointer-events: none;
-    }
-
-    .hero-cover {
-      width: 70px;
-      height: 70px;
-      border-radius: 16px 6px 16px 6px;
-      object-fit: cover;
-      background: rgba(255,255,255,0.16);
-      flex-shrink: 0;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.28);
-    }
-
-    .hero-info { flex: 1; min-width: 0; }
-    .hero-tag {
-      display: inline-block;
-      font-size: 0.64rem;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      font-weight: 800;
-      background: rgba(255,255,255,0.22);
-      padding: 2px 8px;
-      border-radius: 6px;
-      margin-bottom: 5px;
-    }
-    .hero-title {
-      font-size: 1.06rem;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .hero-sub { font-size: 0.76rem; opacity: 0.92; margin-top: 2px; }
-
-    /* Unique Hexagonal Play All Button */
-    .hex-play-btn {
-      width: 48px;
-      height: 48px;
-      background: #fff;
-      color: var(--primary);
-      border: none;
-      clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
-      font-size: 1.15rem;
-      font-weight: 900;
-      cursor: pointer;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.18s;
-    }
-    .hex-play-btn:active { transform: scale(0.9); }
-
-    /* Unique Asymmetric Quick Action Cards */
-    .quick-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
-      margin-bottom: 16px;
-    }
-
-    .unique-action-card {
-      position: relative;
-      background: linear-gradient(145deg, #ffffff 0%, #fff3f5 100%);
-      border: 1.5px solid var(--border);
-      border-radius: 16px 4px 16px 4px;
-      padding: 11px 8px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-      box-shadow: 0 4px 12px rgba(217, 4, 41, 0.06);
-      overflow: hidden;
-    }
-    .unique-action-card::after {
-      content: "";
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, #ff2a4b, #d90429);
-      transform: scaleX(0);
-      transition: transform 0.25s ease;
-    }
-    .unique-action-card:hover {
-      border-color: var(--primary);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(217, 4, 41, 0.14);
-    }
-    .unique-action-card:hover::after { transform: scaleX(1); }
-    .unique-action-card:active { transform: scale(0.95); }
-
-    .ua-icon {
-      width: 32px;
-      height: 32px;
-      margin: 0 auto 5px;
-      border-radius: 10px 3px 10px 3px;
-      background: linear-gradient(135deg, #ff2a4b, #d90429);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.95rem;
-      box-shadow: 0 4px 10px var(--primary-glow);
-    }
-    .ua-label { font-size: 0.74rem; font-weight: 800; color: var(--text); display: block; }
-    .ua-sub { font-size: 0.64rem; color: var(--muted); }
-
-    /* Track List Header */
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-size: 0.76rem;
-      font-weight: 800;
-      color: var(--muted);
-    }
-
-    .track-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .track-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      background: #fff;
-      border: 1px solid #f2e2e5;
-      border-radius: 14px 6px 14px 6px;
-      cursor: pointer;
-      transition: all 0.18s;
-      position: relative;
-      overflow: hidden;
-    }
-    .track-item:hover {
-      border-color: #f5b2be;
-      background: #fff9fa;
-    }
-    .track-item.active {
-      background: var(--surface-red);
-      border-color: var(--primary);
-      box-shadow: 0 4px 14px rgba(217, 4, 41, 0.1);
-    }
-
-    /* Per-Track Inline Download Progress Bar */
-    .track-dl-progress {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      height: 3px;
-      width: 0%;
-      background: linear-gradient(90deg, #ff2a4b, #d90429);
-      transition: width 0.1s linear;
-    }
-
-    .track-checkbox {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--primary);
-      cursor: pointer;
-      display: none;
-      flex-shrink: 0;
-    }
-    .select-mode .track-checkbox { display: block; }
-
-    .track-thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px 4px 12px 4px;
-      background: var(--surface-red);
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.85rem;
-      flex-shrink: 0;
-    }
-
-    .eq-bars {
-      display: flex;
-      align-items: flex-end;
-      gap: 2px;
-      height: 14px;
-    }
-    .eq-bars span {
-      width: 3px;
-      background: var(--primary);
-      border-radius: 2px;
-      animation: bounce 0.75s infinite ease-in-out;
-    }
-    .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
-    .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes bounce {
-      0%, 100% { height: 4px; }
-      50% { height: 15px; }
-    }
-
-    .track-meta { flex: 1; min-width: 0; }
-    .track-name {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .track-item.active .track-name { color: var(--primary); }
-
-    .track-sub-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 2px;
-    }
-    .track-artist {
-      font-size: 0.74rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .badge {
-      font-size: 0.6rem;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 5px;
-      flex-shrink: 0;
-    }
-    .badge.offline { background: #dcfce7; color: #15803d; }
-    .badge.local { background: #e0e7ff; color: #3730a3; }
-    .badge.downloading { background: #ffe4e6; color: #d90429; }
-
-    .track-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    /* Unique Diamond/Cut Action Buttons on Each Row */
-    .row-dl-btn {
-      background: var(--surface-red);
-      border: 1px solid var(--border);
-      padding: 5px 9px;
-      border-radius: 9px 3px 9px 3px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      cursor: pointer;
-      color: var(--primary);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: all 0.15s;
-    }
-    .row-dl-btn:hover { background: var(--primary); color: #fff; }
-    .row-dl-btn.saved { background: #dcfce7; border-color: #86efac; color: #15803d; }
-
-    .mini-act-btn {
-      background: none;
-      border: none;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      font-size: 1rem;
-      cursor: pointer;
-      color: #9ca3af;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .mini-act-btn.liked { color: var(--primary); }
-
-    /* Floating Mini Player */
-    .mini-player {
-      position: fixed;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1.5px solid var(--border);
-      border-radius: 20px 8px 20px 8px;
-      padding: 10px 14px;
-      box-shadow: 0 12px 32px rgba(217, 4, 41, 0.2);
-      z-index: 40;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .mini-top { display: flex; align-items: center; gap: 10px; }
-    .mini-cover {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px 4px 12px 4px;
-      object-fit: cover;
-      background: var(--surface-red);
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-    .mini-info { flex: 1; min-width: 0; cursor: pointer; }
-    .mini-title {
-      font-size: 0.88rem;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .mini-status { font-size: 0.72rem; color: var(--primary); font-weight: 600; }
-
-    .mini-controls { display: flex; align-items: center; gap: 6px; }
-    .icon-btn {
-      border: none;
-      background: var(--surface-red);
-      color: var(--primary);
-      width: 35px;
-      height: 35px;
-      border-radius: 11px 4px 11px 4px;
-      font-size: 0.9rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .icon-btn.main-play {
-      background: linear-gradient(135deg, #ff2a4b, #d90429);
-      color: #fff;
-      width: 44px;
-      height: 44px;
-      clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
-      border-radius: 0;
-      font-size: 1.05rem;
-    }
-
-    .mini-progress-bg {
-      width: 100%;
-      height: 3.5px;
-      background: #f3d5da;
-      border-radius: 3px;
-      overflow: hidden;
-    }
-    .mini-progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--primary);
-      transition: width 0.1s linear;
-    }
-
-    /* Fullscreen Now Playing + Visualizer + Equalizer */
-    .full-player {
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(180deg, #ffeef1 0%, #ffffff 52%, #fff8f9 100%);
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      padding: 18px 22px 28px;
-      transform: translateY(100%);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-      overflow-y: auto;
-    }
-    .full-player.open { transform: translateY(0); }
-
-    .fp-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-    .fp-circle-btn {
-      background: #fff;
-      border: 1.5px solid var(--border);
-      width: 38px;
-      height: 38px;
-      border-radius: 12px 4px 12px 4px;
-      font-size: 1rem;
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .fp-label {
-      font-size: 0.74rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 1.1px;
-      color: var(--primary);
-    }
-
-    .fp-visual-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin: 6px 0 14px;
-    }
-
-    .fp-art {
-      width: min(56vw, 210px);
-      height: min(56vw, 210px);
-      border-radius: 50%;
-      object-fit: cover;
-      background: var(--surface-red);
-      box-shadow: 0 18px 42px rgba(217, 4, 41, 0.26);
-      border: 4px solid #fff;
-      animation: spinVinyl 18s linear infinite;
-      animation-play-state: paused;
-    }
-    body.is-playing .fp-art { animation-play-state: running; }
     @keyframes spinVinyl {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
 
-    #visualizer {
-      width: 100%;
-      height: 52px;
-      margin-top: 12px;
-      border-radius: 12px;
+    /* 3-Column App Shell (Matching Reference Layout) */
+    .app-shell {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 230px 1fr 300px;
+      gap: 14px;
+      padding: 14px 14px 96px 14px;
+      height: 100vh;
+      overflow: hidden;
     }
 
-    .fp-track-row {
+    /* LEFT SIDEBAR */
+    .sidebar {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 8px 18px;
+    }
+
+    .brand-vinyl {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ef233c 0%, #ef233c 28%, #18181b 32%, #09090b 100%);
+      border: 2px solid #ff3b54;
+      box-shadow: 0 0 16px var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spinVinyl 8s linear infinite;
+      animation-play-state: paused;
+      flex-shrink: 0;
+    }
+    body.is-playing .brand-vinyl { animation-play-state: running; }
+    .brand-vinyl span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .brand-name {
+      font-size: 1.08rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #fff;
+    }
+    .brand-name b { color: var(--accent-bright); }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 12px;
+      color: var(--text-dim);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      transition: all 0.2s;
+      width: 100%;
+      text-align: left;
+    }
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(239, 35, 60, 0.22) 0%, rgba(239, 35, 60, 0.06) 100%);
+      border-color: var(--border-accent);
+      color: #fff;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .nav-badge {
+      font-size: 0.7rem;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 2px 7px;
+      border-radius: 99px;
+      color: #fff;
+    }
+
+    .sidebar-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .local-open-link {
+      background: rgba(239, 35, 60, 0.14);
+      border: 1px dashed var(--accent);
+      color: #ff6b7d;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+    .local-open-link:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .profile-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .profile-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff2a4b, #9e001b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .profile-meta { min-width: 0; flex: 1; }
+    .profile-meta div { font-size: 0.82rem; font-weight: 700; }
+    .profile-meta small { font-size: 0.68rem; color: #4ade80; display: block; }
+
+    /* CENTER STAGE */
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding-right: 4px;
+      gap: 16px;
+    }
+    .center-stage::-webkit-scrollbar { width: 5px; }
+    .center-stage::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
+
+    /* Category Filter Pills (Top Row like Reference) */
+    .filter-pills-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cat-pill {
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .cat-pill:hover { border-color: #fff; color: #fff; }
+    .cat-pill.active {
+      background: #f8fafc;
+      color: #090d16;
+      border-color: #f8fafc;
+      font-weight: 700;
+    }
+
+    /* Section Header Bar */
+    .sec-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
-    .fp-title {
-      font-size: 1.22rem;
+    .sec-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sec-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #4ade80;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+    .live-pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
+    .toolbar-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .glass-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .glass-btn:hover { border-color: var(--accent); background: var(--bg-card-hover); }
+    .glass-btn.active {
+      background: rgba(239, 35, 60, 0.18);
+      border-color: var(--accent);
+      color: #ff6b7d;
+    }
+    .glass-btn.syncing svg { animation: spinVinyl 0.8s linear infinite; }
+
+    /* Live Download Progress Strip */
+    .dl-banner {
+      display: none;
+      background: linear-gradient(90deg, #1e1320 0%, #161d2d 100%);
+      border: 1px solid var(--border-accent);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+    .dl-banner.show { display: block; }
+    .dl-banner-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .dl-track-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .dl-track-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ef233c, #ff758f);
+      transition: width 0.12s linear;
+    }
+
+    /* Multi-Select Action Bar */
+    .batch-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: #1d263b;
+      border: 1px solid var(--accent);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+    }
+    .batch-bar.show { display: flex; }
+
+    /* DEFAULT GRID VIEW (Matching Reference "Popular Albums" Cards with Vinyl Disc Peeking Out) */
+    .songs-container.grid-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .album-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .album-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+    .album-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 8px 24px rgba(239, 35, 60, 0.2);
+    }
+
+    /* Square Cover + Peeking Rotating Vinyl Disc (Exact Match to Screenshot) */
+    .cover-vinyl-stage {
+      position: relative;
+      width: 100%;
+      height: 132px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+    }
+    .album-cover-img {
+      width: 126px;
+      height: 126px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #0f1522;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .peeking-vinyl {
+      position: absolute;
+      left: 72px;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle at center, #18181b 0px, #18181b 4px, #27272a 5px, #09090b 7px);
+      border: 2px solid rgba(255,255,255,0.14);
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+      animation: spinVinyl 7s linear infinite;
+      animation-play-state: paused;
+      transition: left 0.25s ease;
+    }
+    .album-card:hover .peeking-vinyl,
+    .album-card.active .peeking-vinyl {
+      left: 84px;
+    }
+    .album-card.active.playing .peeking-vinyl {
+      animation-play-state: running;
+    }
+    .peeking-vinyl::after {
+      content: "";
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0%, #fff 18%, #ef233c 22%, #9e001b 100%);
+    }
+
+    .synced-chip {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      z-index: 4;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #4ade80;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .card-song-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .album-card.active .card-song-title { color: #ff6b7d; }
+
+    .card-artist {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+    .card-meta-tag {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+    .white-play-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #090d16;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s;
+    }
+    .white-play-circle:hover { transform: scale(1.08); }
+    .album-card.active .white-play-circle {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* LIST VIEW MODE */
+    .songs-container.list-view {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .list-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .list-row:hover { background: var(--bg-card-hover); }
+    .list-row.active {
+      border-color: var(--accent);
+      background: rgba(239, 35, 60, 0.12);
+    }
+    .list-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .row-checkbox {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      display: none;
+    }
+    .select-mode .row-checkbox { display: block; }
+    .album-card .row-checkbox {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 6;
+    }
+
+    /* FEATURED NOW PLAYING BANNER (Matching Blue/Crimson Gradient Card in Screenshot) */
+    .featured-banner {
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 52%, #31102f 100%);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    .featured-art {
+      width: 96px;
+      height: 96px;
+      border-radius: 14px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+    .featured-body { flex: 1; min-width: 0; }
+    .featured-kicker {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #93c5fd;
+      margin-bottom: 4px;
+    }
+    .featured-title {
+      font-size: 1.15rem;
       font-weight: 800;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .fp-artist { font-size: 0.86rem; color: var(--muted); margin-top: 2px; }
-
-    .fp-seek {
-      width: 100%;
-      accent-color: var(--primary);
-      height: 5px;
-      cursor: pointer;
+    .featured-sub {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.82);
+      margin-top: 3px;
     }
-    .fp-times {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 5px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .fp-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 16px 0;
-    }
-    .fp-ctrl-btn {
-      background: none;
-      border: none;
-      font-size: 1.2rem;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 9px;
-      border-radius: 10px;
-    }
-    .fp-ctrl-btn.active { color: var(--primary); background: var(--surface-red); }
-    .fp-skip-btn {
-      background: var(--surface-red);
-      border: 1px solid var(--border);
-      width: 48px;
-      height: 48px;
-      border-radius: 14px 4px 14px 4px;
-      font-size: 1.15rem;
-      color: var(--primary);
-      cursor: pointer;
-    }
-    .fp-play-btn {
-      background: linear-gradient(135deg, #ff2a4b, #d90429);
-      border: none;
-      width: 66px;
-      height: 66px;
-      clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
-      font-size: 1.45rem;
-      color: #fff;
-      cursor: pointer;
-    }
-
-    /* Sound Effects & Equalizer Panel */
-    .fx-panel {
-      background: #fff;
-      border: 1.5px solid var(--border);
-      border-radius: 18px 6px 18px 6px;
-      padding: 12px 14px;
-      margin-top: 6px;
-    }
-    .fx-title {
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--primary);
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .fx-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .fx-control label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 3px;
-    }
-    .fx-control input[type="range"] {
-      width: 100%;
-      accent-color: var(--primary);
-      height: 4px;
-    }
-
-    .fx-presets {
+    .featured-tags {
       display: flex;
       gap: 6px;
       margin-top: 10px;
       flex-wrap: wrap;
     }
-    .preset-chip {
-      padding: 4px 10px;
-      border-radius: 9px 3px 9px 3px;
+    .f-tag {
+      font-size: 0.68rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* LIVE TAMIL & SYNCED LYRICS CARD (Exact Match to Screenshot Bottom Center Card) */
+    .lyrics-panel {
+      background: linear-gradient(180deg, #161d2d 0%, #111622 100%);
       border: 1px solid var(--border);
-      background: var(--bg-soft);
-      font-size: 0.7rem;
-      font-weight: 700;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 215px;
+    }
+    .lyrics-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .lyrics-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lyrics-status-badge {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #4ade80;
+    }
+    .lyrics-scroll-box {
+      flex: 1;
+      max-height: 170px;
+      overflow-y: auto;
+      padding: 6px 4px;
+      scroll-behavior: smooth;
+    }
+    .lyrics-scroll-box::-webkit-scrollbar { width: 4px; }
+    .lyrics-scroll-box::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 99px; }
+
+    .lyric-line {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: var(--text-dim);
+      transition: all 0.25s ease;
+      cursor: pointer;
+      line-height: 1.5;
+    }
+    .lyric-line:hover { color: #fff; background: rgba(255,255,255,0.04); }
+    .lyric-line.active {
+      color: #ffffff;
+      font-size: 1.08rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, rgba(239, 35, 60, 0.22), transparent);
+      border-left: 3px solid var(--accent-bright);
+      padding-left: 12px;
+    }
+
+    /* RIGHT SIDEBAR (Search + Popular Artists + Hi-Fi EQ + Next in Queue) */
+    .right-rail {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+    .right-rail::-webkit-scrollbar { width: 4px; }
+    .right-rail::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
+
+    .right-search {
+      position: relative;
+    }
+    .right-search input {
+      width: 100%;
+      padding: 10px 36px 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-size: 0.82rem;
+      outline: none;
+    }
+    .right-search input:focus { border-color: var(--accent); }
+    .right-search svg {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+    }
+
+    .rail-heading {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 3x2 Popular Artists Grid (Matching Screenshot) */
+    .artists-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .artist-tile {
+      text-align: center;
       cursor: pointer;
     }
-    .preset-chip.active {
-      background: var(--primary);
+    .artist-tile img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .artist-tile:hover img {
+      transform: scale(1.04);
+      border-color: var(--accent);
+    }
+    .artist-tile span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Hi-Fi Sound Quality & EQ Studio Card */
+    .hifi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .hifi-row {
+      margin-bottom: 8px;
+    }
+    .hifi-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-bottom: 3px;
+    }
+    .hifi-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 4px;
+    }
+    .preset-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .preset-tag {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text-dim);
+      cursor: pointer;
+    }
+    .preset-tag.active {
+      background: var(--accent);
       color: #fff;
-      border-color: var(--primary);
+      border-color: var(--accent);
+    }
+
+    /* Next in Queue List */
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .queue-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: background 0.18s;
+    }
+    .queue-item:hover { background: var(--bg-card-hover); }
+    .queue-item img {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .queue-meta { flex: 1; min-width: 0; }
+    .queue-meta div {
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .queue-meta small { font-size: 0.68rem; color: var(--text-dim); }
+
+    /* BOTTOM FULL-WIDTH PLAYER BAR (Matching Screenshot) */
+    .bottom-player {
+      position: fixed;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      height: 74px;
+      background: rgba(17, 22, 34, 0.95);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 270px 1fr 270px;
+      align-items: center;
+      gap: 16px;
+      z-index: 80;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+    }
+
+    .bp-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .bp-cover {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .bp-info { flex: 1; min-width: 0; }
+    .bp-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bp-artist {
+      font-size: 0.73rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .bp-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .bp-buttons {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .bp-icon-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s;
+    }
+    .bp-icon-btn:hover, .bp-icon-btn.active { color: var(--accent-bright); }
+
+    .bp-play-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .bp-progress-row {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .bp-seek {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 4px;
+      cursor: pointer;
+    }
+
+    .bp-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .hifi-badge {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(234, 179, 8, 0.14);
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      color: #facc15;
+    }
+    .vol-slider {
+      width: 82px;
+      accent-color: var(--accent);
+      height: 4px;
     }
 
     /* Toast */
@@ -931,346 +987,577 @@
       top: 16px;
       left: 50%;
       transform: translateX(-50%) translateY(-80px);
-      background: #141416;
+      background: #182032;
       color: #fff;
-      border: 1px solid #ff2a4b;
-      padding: 9px 16px;
-      border-radius: 12px 4px 12px 4px;
+      border: 1px solid var(--accent);
+      padding: 9px 18px;
+      border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
       z-index: 9999;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
-      transition: transform 0.28s ease;
+      transition: transform 0.25s ease;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
-    .empty-state {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-      font-size: 0.88rem;
-      line-height: 1.5;
+    /* Responsive Tablet / Mobile Adaptation */
+    @media (max-width: 1080px) {
+      .app-shell { grid-template-columns: 200px 1fr; }
+      .right-rail { display: none; }
+    }
+    @media (max-width: 760px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        padding: 10px 10px 92px;
+      }
+      .sidebar { display: none; }
+      .bottom-player {
+        grid-template-columns: 1fr auto;
+        padding: 0 12px;
+      }
+      .bp-right { display: none; }
+      .bp-progress-row { display: none; }
     }
   </style>
 </head>
 <body>
 
-  <div class="toast" id="toast">Ready</div>
+  <div class="toast" id="toast">MSMI MUSIC Ready</div>
   <input type="file" id="localFileInput" accept="audio/*" multiple hidden onchange="handleLocalFiles(event)" />
 
-  <!-- Top Header -->
-  <header>
-    <div class="top-bar">
-      <div class="brand">
-        <div class="brand-logo">M</div>
-        <div class="brand-title">MSMI <span>Music</span></div>
-      </div>
-      <div class="header-actions">
-        <button class="turbo-btn active" id="turboBtn" onclick="toggleTurboMode()" title="Parallel 4x High-Speed Engine">⚡ Turbo 4X</button>
-        <button class="cyber-btn" onclick="document.getElementById('localFileInput').click()">📂 Local</button>
-        <button class="cyber-btn solid" onclick="loadCloudTracks(true)">↻ Sync</button>
-      </div>
-    </div>
-
-    <div class="search-row">
-      <div class="search-box">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" placeholder="Search cloud, offline, or local songs..." oninput="renderTracks()" />
-      </div>
-      <button class="cyber-btn" id="selectModeBtn" onclick="toggleSelectMode()">☑ Select</button>
-    </div>
-
-    <div class="nav-tabs">
-      <button class="tab-btn active" id="tabAll" onclick="setTab('all')">All (<span id="countAll">0</span>)</button>
-      <button class="tab-btn" id="tabOffline" onclick="setTab('offline')">⬇ Offline (<span id="countOffline">0</span>)</button>
-      <button class="tab-btn" id="tabLocal" onclick="setTab('local')">📁 Local (<span id="countLocal">0</span>)</button>
-      <button class="tab-btn" id="tabFav" onclick="setTab('fav')">❤️ Liked (<span id="countFav">0</span>)</button>
-    </div>
-  </header>
-
-  <!-- Live Download Progress & Speed Monitor -->
-  <div class="dl-manager" id="dlManager">
-    <div class="dl-top">
-      <div class="dl-title" id="dlCurrentName">Downloading...</div>
-      <div class="dl-speed-badge" id="dlSpeedText">0.00 MB/s</div>
-    </div>
-    <div class="dl-bar-wrap">
-      <div class="dl-bar-fill" id="dlBarFill"></div>
-    </div>
-    <div class="dl-stats">
-      <span id="dlBytesText">0.0 MB / 0.0 MB</span>
-      <span id="dlPercentText">0% • ETA --s</span>
-    </div>
-  </div>
-
-  <!-- Multi-Select Action Bar -->
-  <div class="select-toolbar" id="selectToolbar">
-    <span><b id="selectedCount">0</b> selected</span>
-    <div class="select-actions">
-      <button class="sel-btn ghost" onclick="selectAllVisible()">All</button>
-      <button class="sel-btn red" onclick="downloadSelectedOffline()">⚡ Fast Save</button>
-      <button class="sel-btn ghost" onclick="exportSelectedFiles()">💾 Export MP3</button>
-      <button class="sel-btn ghost" onclick="toggleSelectMode()">✕</button>
-    </div>
-  </div>
-
-  <!-- Main Content -->
-  <main id="mainContainer">
-    <div class="hero-card">
-      <img id="heroCover" class="hero-cover" src="https://archive.org/services/img/msmimusic_202612" alt="Album Cover" onerror="this.src='https://cdn-icons-png.flaticon.com/512/727/727218.png'" />
-      <div class="hero-info">
-        <span class="hero-tag">Turbo Cache Engine</span>
-        <div class="hero-title" id="collectionTitle">MSMI Collection</div>
-        <div class="hero-sub" id="heroSub">Instant Load • msmimusic_202612</div>
-      </div>
-      <button class="hex-play-btn" onclick="playAllVisible()" title="Play All">▶</button>
-    </div>
-
-    <!-- Designer Quick Action Cards -->
-    <div class="quick-strip">
-      <div class="unique-action-card" onclick="document.getElementById('localFileInput').click()">
-        <div class="ua-icon">📂</div>
-        <span class="ua-label">Local Player</span>
-        <span class="ua-sub">Open phone MP3s</span>
-      </div>
-      <div class="unique-action-card" onclick="downloadAllOffline()">
-        <div class="ua-icon">⚡</div>
-        <span class="ua-label">Turbo Download</span>
-        <span class="ua-sub">Save all offline</span>
-      </div>
-      <div class="unique-action-card" onclick="toggleSelectMode()">
-        <div class="ua-icon">☑️</div>
-        <span class="ua-label">Batch Select</span>
-        <span class="ua-sub">Multi-download</span>
-      </div>
-    </div>
-
-    <div class="section-header">
-      <span id="listHeading">ALL TRACKS</span>
-      <span id="loadSpeedMetric"></span>
-    </div>
-
-    <div class="track-list" id="trackList">
-      <div class="empty-state">Loading your music library...</div>
-    </div>
-  </main>
-
-  <!-- Floating Mini Player -->
-  <div class="mini-player">
-    <div class="mini-top">
-      <img id="miniCover" class="mini-cover" src="https://archive.org/services/img/msmimusic_202612" alt="Cover" onerror="this.src='https://cdn-icons-png.flaticon.com/512/727/727218.png'" onclick="openFullPlayer()" />
-      <div class="mini-info" onclick="openFullPlayer()">
-        <div class="mini-title" id="miniTitle">Tap a song or Open Local</div>
-        <div class="mini-status" id="miniStatus">Ready • Next-track preload active</div>
-      </div>
-      <div class="mini-controls">
-        <button class="icon-btn" onclick="prevTrack()">⏮</button>
-        <button class="icon-btn main-play" id="miniPlayBtn" onclick="togglePlay()">▶</button>
-        <button class="icon-btn" onclick="nextTrack()">⏭</button>
-      </div>
-    </div>
-    <div class="mini-progress-bg">
-      <div class="mini-progress-fill" id="miniProgress"></div>
-    </div>
-  </div>
-
-  <!-- Fullscreen Now Playing + Effects & Visualizer -->
-  <div class="full-player" id="fullPlayer">
-    <div class="fp-header">
-      <button class="fp-circle-btn" onclick="closeFullPlayer()">⌄</button>
-      <div class="fp-label">Now Playing • FX Studio</div>
-      <button class="fp-circle-btn" id="sleepBtn" onclick="cycleSleepTimer()" title="Sleep Timer">⏱</button>
-    </div>
-
-    <div class="fp-visual-stage">
-      <img id="fpArt" class="fp-art" src="https://archive.org/services/img/msmimusic_202612" alt="Album Art" onerror="this.src='https://cdn-icons-png.flaticon.com/512/727/727218.png'" />
-      <canvas id="visualizer"></canvas>
-    </div>
-
-    <div class="fp-track-row">
-      <div style="min-width: 0; flex: 1;">
-        <div class="fp-title" id="fpTitle">No Track Selected</div>
-        <div class="fp-artist" id="fpArtist">MSMI Music</div>
-      </div>
-      <button class="row-dl-btn" id="fpDownloadBtn" onclick="downloadCurrentTrack()">⬇ Save</button>
-      <button class="mini-act-btn" id="fpFavBtn" onclick="toggleCurrentFav()">♥</button>
-    </div>
-
-    <input type="range" class="fp-seek" id="fpSeek" value="0" min="0" max="100" step="0.1" />
-    <div class="fp-times">
-      <span id="fpCurrentTime">0:00</span>
-      <span id="fpDuration">0:00</span>
-    </div>
-
-    <div class="fp-controls">
-      <button class="fp-ctrl-btn" id="shuffleBtn" onclick="toggleShuffle()">🔀</button>
-      <button class="fp-skip-btn" onclick="prevTrack()">⏮</button>
-      <button class="fp-play-btn" id="fpPlayBtn" onclick="togglePlay()">▶</button>
-      <button class="fp-skip-btn" id="fpNextBtn" onclick="nextTrack()">⏭</button>
-      <button class="fp-ctrl-btn active" id="repeatBtn" onclick="toggleRepeat()">🔁</button>
-    </div>
-
-    <!-- Real-Time Audio Effects & Equalizer -->
-    <div class="fx-panel">
-      <div class="fx-title">
-        <span>🎛 Sound Effects & Equalizer</span>
-        <span id="sleepStatus">Timer: Off</span>
-      </div>
-      <div class="fx-grid">
-        <div class="fx-control">
-          <label><span>Bass Boost</span><span id="bassVal">0 dB</span></label>
-          <input type="range" id="bassSlider" min="-6" max="14" value="0" step="1" oninput="updateFX()" />
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-header">
+          <div class="brand-vinyl"><span></span></div>
+          <div class="brand-name">MSMI <b>MUSIC</b></div>
         </div>
-        <div class="fx-control">
-          <label><span>Treble Clarity</span><span id="trebleVal">0 dB</span></label>
-          <input type="range" id="trebleSlider" min="-6" max="12" value="0" step="1" oninput="updateFX()" />
-        </div>
-        <div class="fx-control">
-          <label><span>Speed / Nightcore</span><span id="speedVal">1.0x</span></label>
-          <input type="range" id="speedSlider" min="0.7" max="1.4" value="1.0" step="0.05" oninput="updateFX()" />
-        </div>
-        <div class="fx-control">
-          <label><span>Volume Gain</span><span id="volVal">100%</span></label>
-          <input type="range" id="volSlider" min="0" max="1.2" value="1.0" step="0.05" oninput="updateFX()" />
+
+        <nav class="nav-menu">
+          <button class="nav-item active" id="navHome" onclick="setSection('all')">
+            <span class="nav-left">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              Home
+            </span>
+            <span class="nav-badge" id="badgeAll">0</span>
+          </button>
+
+          <button class="nav-item" id="navSearch" onclick="focusSearch()">
+            <span class="nav-left">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              Search
+            </span>
+          </button>
+
+          <button class="nav-item" id="navOffline" onclick="setSection('offline')">
+            <span class="nav-left">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Offline Storage
+            </span>
+            <span class="nav-badge" id="badgeOffline">0</span>
+          </button>
+
+          <button class="nav-item" id="navLiked" onclick="setSection('fav')">
+            <span class="nav-left">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              Liked Songs
+            </span>
+            <span class="nav-badge" id="badgeFav">0</span>
+          </button>
+
+          <button class="nav-item" id="navLocal" onclick="setSection('local')">
+            <span class="nav-left">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              Local Files
+            </span>
+            <span class="nav-badge" id="badgeLocal">0</span>
+          </button>
+
+          <button class="nav-item" onclick="scrollToLyrics()">
+            <span class="nav-left">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              Live Lyrics
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="local-open-link" onclick="document.getElementById('localFileInput').click()">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Open Local Audio
+        </button>
+
+        <div class="profile-card">
+          <div class="profile-avatar">M</div>
+          <div class="profile-meta">
+            <div>MSMI Account</div>
+            <small>Hi-Fi 24-bit • Loudness On</small>
+          </div>
         </div>
       </div>
-      <div class="fx-presets">
-        <button class="preset-chip active" onclick="applyPreset('normal', this)">Normal</button>
-        <button class="preset-chip" onclick="applyPreset('bass', this)">Extra Bass</button>
-        <button class="preset-chip" onclick="applyPreset('vocal', this)">Clear Vocal</button>
-        <button class="preset-chip" onclick="applyPreset('slowed', this)">Slowed + Chill</button>
-        <button class="preset-chip" onclick="applyPreset('nightcore', this)">Nightcore</button>
+    </aside>
+
+    <!-- CENTER STAGE -->
+    <main class="center-stage" id="centerStage">
+      <!-- Top Genre / Filter Pills -->
+      <div class="filter-pills-row">
+        <button class="cat-pill active" onclick="setCategoryFilter('all', this)">All Tracks</button>
+        <button class="cat-pill" onclick="setCategoryFilter('tamil', this)">Tamil Hits</button>
+        <button class="cat-pill" onclick="setCategoryFilter('melody', this)">Melodies</button>
+        <button class="cat-pill" onclick="setCategoryFilter('kuthu', this)">Kuthu & Beats</button>
+        <button class="cat-pill" onclick="setCategoryFilter('offline', this)">Offline Saved</button>
+      </div>
+
+      <!-- Popular Albums Header & View Controls -->
+      <div class="sec-bar">
+        <div class="sec-title-group">
+          <h2 class="sec-title">Popular Albums (MSMI MUSIC)</h2>
+          <span class="live-pill">
+            <span class="dot"></span>
+            <span id="liveStatusBadge">LIVE • SYNCED</span>
+          </span>
+        </div>
+
+        <div class="toolbar-btns">
+          <button class="glass-btn active" id="btnGridView" onclick="setViewMode('grid')">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Grid View
+          </button>
+          <button class="glass-btn" id="btnListView" onclick="setViewMode('list')">
+            <svg class="ico" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            List View
+          </button>
+          <button class="glass-btn" onclick="toggleSelectMode()">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Select
+          </button>
+          <button class="glass-btn" onclick="downloadAllOffline()">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download All
+          </button>
+          <button class="glass-btn" id="syncBtn" onclick="loadCloudTracks(true)">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Sync
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Download Speed & Progress Strip -->
+      <div class="dl-banner" id="dlBanner">
+        <div class="dl-banner-top">
+          <span id="dlBannerTitle">Downloading...</span>
+          <span id="dlBannerSpeed" style="color:#ff6b7d;">0.00 MB/s • 0%</span>
+        </div>
+        <div class="dl-track-bar">
+          <div class="dl-track-fill" id="dlBannerFill"></div>
+        </div>
+      </div>
+
+      <!-- Multi-Select Batch Toolbar -->
+      <div class="batch-bar" id="batchBar">
+        <span><b id="selCountText">0</b> songs selected</span>
+        <div style="display:flex;gap:8px;">
+          <button class="glass-btn" onclick="selectAllVisible()">Select All</button>
+          <button class="glass-btn active" onclick="downloadSelectedOffline()">Save Offline</button>
+          <button class="glass-btn" onclick="exportSelectedFiles()">Download MP3s</button>
+          <button class="glass-btn" onclick="toggleSelectMode()">✕</button>
+        </div>
+      </div>
+
+      <!-- Album Grid / List Container (Default = Grid View) -->
+      <div class="songs-container grid-view" id="songsContainer"></div>
+
+      <!-- Picked For You / Now Playing Live Card (Matching Blue Card in Screenshot) -->
+      <div class="featured-banner">
+        <img id="featuredCover" class="featured-art" src="logo.svg" alt="Album Cover" />
+        <div class="featured-body">
+          <div class="featured-kicker">Now Playing Live • Auto Album Art Sync</div>
+          <div class="featured-title" id="featuredTitle">MSMI MUSIC Collection</div>
+          <div class="featured-sub" id="featuredSub">Hi-Fi Audio Engine • Auto Tamil & English Live Lyrics</div>
+          <div class="featured-tags">
+            <span class="f-tag">MSMI MUSIC</span>
+            <span class="f-tag">Auto Album Cover</span>
+            <span class="f-tag">Live Lyrics Sync</span>
+          </div>
+        </div>
+        <button class="white-play-circle" style="width:44px;height:44px;" onclick="togglePlay()">
+          <svg class="ico-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+      </div>
+
+      <!-- Live Auto-Scrolling Tamil & Multi-Language Lyrics Card -->
+      <div class="lyrics-panel" id="lyricsPanel">
+        <div class="lyrics-header">
+          <div class="lyrics-title">
+            <svg class="ico" style="color:#ff3b54;" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            <span>Tamil & Synced Live Lyrics</span>
+          </div>
+          <span class="lyrics-status-badge" id="lyricsStatusBadge">AUTO-SYNC READY</span>
+        </div>
+        <div class="lyrics-scroll-box" id="lyricsBox">
+          <div class="lyric-line active">Play any Tamil or English song to automatically fetch and sync live scrolling lyrics...</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="right-rail">
+      <div class="right-search">
+        <input type="text" id="searchInput" placeholder="Search Tamil songs, artists, lyrics..." oninput="renderTracks()" />
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+
+      <!-- Popular Artists Grid (Matching Screenshot) -->
+      <div>
+        <div class="rail-heading"><span>Popular Artists</span></div>
+        <div class="artists-grid">
+          <div class="artist-tile" onclick="quickFilterArtist('Rahman')">
+            <img src="https://ui-avatars.com/api/?name=AR+Rahman&background=d90429&color=fff&size=200&bold=true" alt="A.R. Rahman" />
+            <span>A.R. Rahman</span>
+          </div>
+          <div class="artist-tile" onclick="quickFilterArtist('Anirudh')">
+            <img src="https://ui-avatars.com/api/?name=Anirudh&background=1d4ed8&color=fff&size=200&bold=true" alt="Anirudh" />
+            <span>Anirudh</span>
+          </div>
+          <div class="artist-tile" onclick="quickFilterArtist('Ilaiyaraaja')">
+            <img src="https://ui-avatars.com/api/?name=Ilaiyaraaja&background=7c2d12&color=fff&size=200&bold=true" alt="Ilaiyaraaja" />
+            <span>Ilaiyaraaja</span>
+          </div>
+          <div class="artist-tile" onclick="quickFilterArtist('Yuvan')">
+            <img src="https://ui-avatars.com/api/?name=Yuvan&background=4c1d95&color=fff&size=200&bold=true" alt="Yuvan Shankar" />
+            <span>Yuvan Shankar</span>
+          </div>
+          <div class="artist-tile" onclick="quickFilterArtist('Sid')">
+            <img src="https://ui-avatars.com/api/?name=Sid+Sriram&background=065f46&color=fff&size=200&bold=true" alt="Sid Sriram" />
+            <span>Sid Sriram</span>
+          </div>
+          <div class="artist-tile" onclick="quickFilterArtist('')">
+            <img src="logo.svg" alt="All MSMI" />
+            <span>All MSMI</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hi-Fi Sound Quality & Equalizer Studio -->
+      <div class="hifi-card">
+        <div class="rail-heading" style="margin-bottom:8px;">
+          <span>Hi-Fi Sound Enhancer</span>
+          <span style="font-size:0.66rem;color:#4ade80;">STUDIO DSP</span>
+        </div>
+        <div class="hifi-row">
+          <label><span>Sub-Bass Punch</span><span id="bassLabel">+3 dB</span></label>
+          <input type="range" id="bassSlider" min="-6" max="14" value="3" step="1" oninput="updateAudioDSP()" />
+        </div>
+        <div class="hifi-row">
+          <label><span>Vocal & Treble Clarity</span><span id="trebleLabel">+2 dB</span></label>
+          <input type="range" id="trebleSlider" min="-6" max="12" value="2" step="1" oninput="updateAudioDSP()" />
+        </div>
+        <div class="preset-row">
+          <button class="preset-tag active" onclick="applyDSP('hifi', this)">Hi-Fi Studio</button>
+          <button class="preset-tag" onclick="applyDSP('bass', this)">Deep Bass</button>
+          <button class="preset-tag" onclick="applyDSP('vocal', this)">Tamil Vocal</button>
+          <button class="preset-tag" onclick="applyDSP('flat', this)">Flat</button>
+        </div>
+      </div>
+
+      <!-- Next in Queue -->
+      <div>
+        <div class="rail-heading"><span>Next in Queue</span></div>
+        <div class="queue-list" id="queueList"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- BOTTOM FULL-WIDTH PLAYER BAR -->
+  <footer class="bottom-player">
+    <div class="bp-left">
+      <img id="bpCover" class="bp-cover" src="logo.svg" alt="Cover" />
+      <div class="bp-info">
+        <div class="bp-title" id="bpTitle">Select a song</div>
+        <div class="bp-artist">MSMI MUSIC</div>
+      </div>
+      <button class="bp-icon-btn" id="bpFavBtn" onclick="toggleCurrentFav()" title="Like">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+      <button class="bp-icon-btn" onclick="downloadCurrentTrack()" title="Download Offline">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+    </div>
+
+    <div class="bp-center">
+      <div class="bp-buttons">
+        <button class="bp-icon-btn" id="shuffleBtn" onclick="toggleShuffle()" title="Shuffle">
+          <svg class="ico" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+        </button>
+        <button class="bp-icon-btn" onclick="prevTrack()" title="Previous">
+          <svg class="ico-fill" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5"/></svg>
+        </button>
+        <button class="bp-play-btn" id="bpPlayBtn" onclick="togglePlay()" title="Play/Pause">
+          <svg class="ico-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <button class="bp-icon-btn" onclick="nextTrack()" title="Next">
+          <svg class="ico-fill" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5"/></svg>
+        </button>
+        <button class="bp-icon-btn active" id="repeatBtn" onclick="toggleRepeat()" title="Repeat">
+          <svg class="ico" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </button>
+      </div>
+      <div class="bp-progress-row">
+        <span id="bpCurrTime">0:00</span>
+        <input type="range" class="bp-seek" id="bpSeek" value="0" min="0" max="100" step="0.1" />
+        <span id="bpDurTime">0:00</span>
       </div>
     </div>
-  </div>
+
+    <div class="bp-right">
+      <span class="hifi-badge">HI-RES DSP</span>
+      <svg class="ico" style="color:var(--text-dim);" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      <input type="range" class="vol-slider" id="volSlider" min="0" max="1" value="1" step="0.02" oninput="audio.volume = parseFloat(this.value)" />
+    </div>
+  </footer>
 
   <script>
     const ARCHIVE_ID = "msmimusic_202612";
-    const DEFAULT_COVER = `https://archive.org/services/img/${ARCHIVE_ID}`;
-    const CACHE_KEY_META = `msmi_meta_cache_${ARCHIVE_ID}`;
+    const ALBUM_BRAND = "MSMI MUSIC";
+    const CACHE_KEY_META = `msmi_meta_v6_${ARCHIVE_ID}`;
+    const CACHE_KEY_ART = "msmi_artwork_cache_v1";
+
+    const SVG_PLAY = `<svg class="ico-fill" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>`;
+    const SVG_PAUSE = `<svg class="ico-fill" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
 
     const audio = new Audio();
     audio.crossOrigin = "anonymous";
     audio.preload = "auto";
 
-    // Hidden preloader for instant zero-lag next-song playback
-    const nextPreloader = new Audio();
-    nextPreloader.preload = "auto";
-
     let cloudTracks = [];
     let localTracks = [];
+    let archiveLrcFiles = new Map(); // normalized song name -> .lrc URL on Archive
     let offlineCacheMap = new Map();
-    let activeDownloads = new Map(); // id -> { pct, speed }
+    let artworkCache = JSON.parse(localStorage.getItem(CACHE_KEY_ART) || "{}");
     let currentTrackId = null;
-    let currentTab = "all";
+    let currentSection = "all";
+    let categoryFilter = "all";
+    let viewMode = "grid"; // Default is GRID VIEW
     let isSelectMode = false;
     let selectedIds = new Set();
     let isShuffle = false;
     let repeatMode = "all";
-    let turboMode = true; // 4 parallel download workers + instant cache
+    let isSyncing = false;
     let favorites = new Set(JSON.parse(localStorage.getItem("msmi_favs") || "[]"));
-    let sleepTimerId = null;
-    let sleepMinutes = 0;
 
-    // Web Audio API Nodes
-    let audioCtx = null, analyser = null, bassFilter = null, trebleFilter = null, sourceNode = null;
+    // Live Synced Lyrics State
+    let activeLyrics = []; // [{ time: seconds, text: string }]
+    let activeLyricIndex = -1;
 
-    function toggleTurboMode() {
-      turboMode = !turboMode;
-      const btn = document.getElementById("turboBtn");
-      btn.classList.toggle("active", turboMode);
-      btn.textContent = turboMode ? "⚡ Turbo 4X" : "⚡ Normal 1X";
-      showToast(turboMode ? "Turbo 4X Parallel Engine ON" : "Standard Single-Stream Mode");
-    }
+    // Hi-Fi Web Audio DSP Nodes (Bass + Presence + Compressor for Crystal-Clear Loudness)
+    let audioCtx = null, bassNode = null, trebleNode = null, compressorNode = null;
 
-    function initAudioEngine() {
+    function initHiFiDSP() {
       if (audioCtx) return;
       try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
-        sourceNode = audioCtx.createMediaElementSource(audio);
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        const src = audioCtx.createMediaElementSource(audio);
 
-        bassFilter = audioCtx.createBiquadFilter();
-        bassFilter.type = "lowshelf";
-        bassFilter.frequency.value = 180;
+        bassNode = audioCtx.createBiquadFilter();
+        bassNode.type = "lowshelf";
+        bassNode.frequency.value = 140;
+        bassNode.gain.value = 3;
 
-        trebleFilter = audioCtx.createBiquadFilter();
-        trebleFilter.type = "highshelf";
-        trebleFilter.frequency.value = 3200;
+        trebleNode = audioCtx.createBiquadFilter();
+        trebleNode.type = "highshelf";
+        trebleNode.frequency.value = 3500;
+        trebleNode.gain.value = 2;
 
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 64;
+        compressorNode = audioCtx.createDynamicsCompressor();
+        compressorNode.threshold.value = -18;
+        compressorNode.knee.value = 20;
+        compressorNode.ratio.value = 3.5;
+        compressorNode.attack.value = 0.005;
+        compressorNode.release.value = 0.2;
 
-        sourceNode.connect(bassFilter);
-        bassFilter.connect(trebleFilter);
-        trebleFilter.connect(analyser);
-        analyser.connect(audioCtx.destination);
-
-        drawVisualizer();
+        src.connect(bassNode);
+        bassNode.connect(trebleNode);
+        trebleNode.connect(compressorNode);
+        compressorNode.connect(audioCtx.destination);
       } catch (e) {}
     }
 
-    function drawVisualizer() {
-      const canvas = document.getElementById("visualizer");
-      if (!canvas || !analyser) return;
-      const ctx = canvas.getContext("2d");
-      const bufferLength = analyser.frequencyBinCount;
-      const dataArray = new Uint8Array(bufferLength);
-
-      function renderFrame() {
-        requestAnimationFrame(renderFrame);
-        analyser.getByteFrequencyData(dataArray);
-        canvas.width = canvas.offsetWidth;
-        canvas.height = canvas.offsetHeight;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        const barWidth = (canvas.width / bufferLength) * 1.4;
-        let x = 0;
-        for (let i = 0; i < bufferLength; i++) {
-          const barHeight = (dataArray[i] / 255) * canvas.height;
-          ctx.fillStyle = `rgba(217, 4, 41, ${0.35 + (dataArray[i] / 255) * 0.65})`;
-          ctx.beginPath();
-          ctx.roundRect(x, canvas.height - barHeight, Math.max(barWidth - 3, 2), barHeight, 4);
-          ctx.fill();
-          x += barWidth;
-        }
-      }
-      renderFrame();
+    function updateAudioDSP() {
+      const b = parseFloat(document.getElementById("bassSlider").value);
+      const t = parseFloat(document.getElementById("trebleSlider").value);
+      document.getElementById("bassLabel").textContent = `${b >= 0 ? "+" : ""}${b} dB`;
+      document.getElementById("trebleLabel").textContent = `${t >= 0 ? "+" : ""}${t} dB`;
+      if (bassNode) bassNode.gain.value = b;
+      if (trebleNode) trebleNode.gain.value = t;
     }
 
-    function updateFX() {
-      const bass = parseFloat(document.getElementById("bassSlider").value);
-      const treble = parseFloat(document.getElementById("trebleSlider").value);
-      const speed = parseFloat(document.getElementById("speedSlider").value);
-      const vol = parseFloat(document.getElementById("volSlider").value);
-
-      document.getElementById("bassVal").textContent = `${bass > 0 ? "+" : ""}${bass} dB`;
-      document.getElementById("trebleVal").textContent = `${treble > 0 ? "+" : ""}${treble} dB`;
-      document.getElementById("speedVal").textContent = `${speed.toFixed(2)}x`;
-      document.getElementById("volVal").textContent = `${Math.round(vol * 100)}%`;
-
-      if (bassFilter) bassFilter.gain.value = bass;
-      if (trebleFilter) trebleFilter.gain.value = treble;
-      audio.playbackRate = speed;
-      audio.volume = Math.min(vol, 1);
-    }
-
-    function applyPreset(name, btn) {
-      document.querySelectorAll(".preset-chip").forEach(c => c.classList.remove("active"));
+    function applyDSP(preset, btn) {
+      document.querySelectorAll(".preset-tag").forEach(el => el.classList.remove("active"));
       if (btn) btn.classList.add("active");
-      const presets = {
-        normal: [0, 0, 1.0],
-        bass: [11, 2, 1.0],
-        vocal: [-2, 8, 1.0],
-        slowed: [6, -2, 0.85],
-        nightcore: [3, 6, 1.25]
-      };
-      const [b, t, s] = presets[name] || [0, 0, 1.0];
+      const map = { hifi: [3, 2], bass: [10, 1], vocal: [0, 7], flat: [0, 0] };
+      const [b, t] = map[preset] || [3, 2];
       document.getElementById("bassSlider").value = b;
       document.getElementById("trebleSlider").value = t;
-      document.getElementById("speedSlider").value = s;
-      updateFX();
-      showToast(`Preset: ${name.toUpperCase()}`);
+      updateAudioDSP();
+      showToast(`Audio Profile: ${preset.toUpperCase()}`);
+    }
+
+    // Automatic Online Album Cover Sync (Searches iTunes Artwork API by Song Title & Caches)
+    async function fetchOnlineAlbumCover(track) {
+      if (artworkCache[track.title]) return artworkCache[track.title];
+      try {
+        const cleanQuery = track.title
+          .replace(/\(.*?\)|\[.*?\]/g, "")
+          .replace(/320kbps|128kbps|mp3|full song|video song|tamil/gi, "")
+          .trim();
+        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(cleanQuery + " tamil")}&media=music&limit=1`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.results && json.results.length > 0 && json.results[0].artworkUrl100) {
+          const hdArt = json.results[0].artworkUrl100.replace("100x100bb", "500x500bb");
+          artworkCache[track.title] = hdArt;
+          localStorage.setItem(CACHE_KEY_ART, JSON.stringify(artworkCache));
+          return hdArt;
+        }
+      } catch (e) {}
+      return "logo.svg";
+    }
+
+    async function enrichAllCoversInBackground() {
+      for (const track of cloudTracks) {
+        if (!artworkCache[track.title]) {
+          const art = await fetchOnlineAlbumCover(track);
+          if (art && art !== "logo.svg") {
+            track.cover = art;
+            renderTracks();
+          }
+        } else {
+          track.cover = artworkCache[track.title];
+        }
+      }
+    }
+
+    // Automatic Live Synced Lyrics Engine (Archive .LRC + LRCLIB Online Tamil/Global Lyrics API)
+    function parseLRC(lrcText) {
+      const lines = lrcText.split(/
+?
+/);
+      const parsed = [];
+      const timeRegex = /\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g;
+
+      for (const line of lines) {
+        const text = line.replace(timeRegex, "").trim();
+        if (!text) continue;
+        let match;
+        timeRegex.lastIndex = 0;
+        while ((match = timeRegex.exec(line)) !== null) {
+          const min = parseInt(match[1], 10);
+          const sec = parseInt(match[2], 10);
+          const ms = match[3] ? parseInt(match[3].padEnd(3, "0"), 10) : 0;
+          parsed.push({ time: min * 60 + sec + ms / 1000, text });
+        }
+      }
+      return parsed.sort((a, b) => a.time - b.time);
+    }
+
+    async function loadLiveLyricsForTrack(track) {
+      const box = document.getElementById("lyricsBox");
+      const badge = document.getElementById("lyricsStatusBadge");
+      activeLyrics = [];
+      activeLyricIndex = -1;
+
+      badge.textContent = "SYNCING LYRICS...";
+      box.innerHTML = `<div class="lyric-line active">Searching live Tamil & synced lyrics for "${escapeHtml(track.title)}"...</div>`;
+
+      const normKey = track.title.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+      // 1. Check if a matching .lrc file was uploaded in the Archive item
+      if (archiveLrcFiles.has(normKey)) {
+        try {
+          const res = await fetch(archiveLrcFiles.get(normKey));
+          const lrcText = await res.text();
+          const parsed = parseLRC(lrcText);
+          if (parsed.length) {
+            activeLyrics = parsed;
+            badge.textContent = "LIVE LRC SYNCED";
+            renderLyricsLines();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      // 2. Query LRCLIB Open Synced Lyrics Database (Supports Tamil Unicode + Tanglish + English)
+      try {
+        const cleanName = track.title
+          .replace(/\(.*?\)|\[.*?\]/g, "")
+          .replace(/320kbps|128kbps|mp3|full song|video song/gi, "")
+          .trim();
+
+        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(cleanName)}`);
+        const results = await res.json();
+
+        if (Array.isArray(results) && results.length > 0) {
+          const bestSynced = results.find(r => r.syncedLyrics);
+          if (bestSynced && bestSynced.syncedLyrics) {
+            activeLyrics = parseLRC(bestSynced.syncedLyrics);
+            badge.textContent = "LYRICS SYNCED • AUTO-SCROLL";
+            renderLyricsLines();
+            return;
+          }
+          const plainMatch = results.find(r => r.plainLyrics);
+          if (plainMatch && plainMatch.plainLyrics) {
+            const plainLines = plainMatch.plainLyrics.split(/
+?
+/).filter(Boolean);
+            activeLyrics = plainLines.map((txt, idx) => ({ time: idx * 4, text: txt }));
+            badge.textContent = "LYRICS LOADED";
+            renderLyricsLines();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      badge.textContent = "NO TIMED LRC FOUND";
+      box.innerHTML = `
+        <div class="lyric-line active">${escapeHtml(track.title)} — ${ALBUM_BRAND}</div>
+        <div class="lyric-line">Tip: Upload a matching <b>${escapeHtml(track.title)}.lrc</b> file to your Archive item for custom Tamil lyrics sync.</div>
+      `;
+    }
+
+    function renderLyricsLines() {
+      const box = document.getElementById("lyricsBox");
+      if (!activeLyrics.length) return;
+      box.innerHTML = activeLyrics.map((line, i) => `
+        <div class="lyric-line ${i === activeLyricIndex ? "active" : ""}" id="lyr_${i}" onclick="seekToLyric(${line.time})">
+          ${escapeHtml(line.text)}
+        </div>
+      `).join("");
+    }
+
+    function seekToLyric(sec) {
+      if (isFinite(sec)) {
+        audio.currentTime = sec;
+        if (audio.paused) audio.play();
+      }
+    }
+
+    function syncLyricsHighlight(currentTime) {
+      if (!activeLyrics.length) return;
+      let idx = 0;
+      for (let i = 0; i < activeLyrics.length; i++) {
+        if (currentTime >= activeLyrics[i].time) idx = i;
+        else break;
+      }
+      if (idx !== activeLyricIndex) {
+        activeLyricIndex = idx;
+        renderLyricsLines();
+        const activeEl = document.getElementById(`lyr_${idx}`);
+        if (activeEl) {
+          activeEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
     }
 
     // IndexedDB Offline Storage
@@ -1282,66 +1569,50 @@
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME, { keyPath: "id" });
-          }
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: "id" });
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
     }
 
-    async function loadOfflineSongsFromDB() {
-      try {
-        const db = await openDB();
-        const tx = db.transaction(STORE_NAME, "readonly");
-        const req = tx.objectStore(STORE_NAME).getAll();
-        req.onsuccess = () => {
-          offlineCacheMap.clear();
-          (req.result || []).forEach(item => {
-            offlineCacheMap.set(item.id, {
-              id: item.id,
-              title: item.title,
-              artist: item.artist,
-              cover: item.cover || DEFAULT_COVER,
-              url: URL.createObjectURL(item.blob),
-              source: "offline"
+    function loadOfflineSongsFromDB() {
+      return new Promise(async (resolve) => {
+        try {
+          const db = await openDB();
+          const req = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => {
+            offlineCacheMap.clear();
+            (req.result || []).forEach(item => {
+              offlineCacheMap.set(item.id, {
+                id: item.id,
+                title: item.title,
+                album: ALBUM_BRAND,
+                cover: artworkCache[item.title] || "logo.svg",
+                url: URL.createObjectURL(item.blob),
+                source: "offline"
+              });
             });
-          });
-          updateCounts();
-          renderTracks();
-        };
-      } catch (e) {}
+            updateBadges();
+            resolve();
+          };
+          req.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
     }
 
-    function formatBytes(bytes) {
-      if (!bytes) return "0.0 MB";
-      const mb = bytes / (1024 * 1024);
-      return mb >= 1 ? `${mb.toFixed(2)} MB` : `${(bytes / 1024).toFixed(0)} KB`;
-    }
-
-    function formatSpeed(bytesPerSec) {
-      if (!bytesPerSec || !isFinite(bytesPerSec)) return "0.0 KB/s";
-      const mbps = bytesPerSec / (1024 * 1024);
-      return mbps >= 1 ? `${mbps.toFixed(2)} MB/s` : `${(bytesPerSec / 1024).toFixed(0)} KB/s`;
-    }
-
-    // Streaming Download with Live Progress & Speed Meter (ReadableStream)
-    async function saveTrackOfflineWithProgress(track, queueInfo = "") {
+    async function saveTrackOfflineWithProgress(track, prefix = "") {
       if (offlineCacheMap.has(track.id)) return true;
+      const banner = document.getElementById("dlBanner");
+      banner.classList.add("show");
+      document.getElementById("dlBannerTitle").textContent = `${prefix}${track.title}`;
 
-      const dlManager = document.getElementById("dlManager");
-      dlManager.classList.add("active");
-      document.getElementById("dlCurrentName").textContent = `${queueInfo}${track.title}`;
-
-      const startTime = performance.now();
-      let receivedBytes = 0;
+      const t0 = performance.now();
+      let received = 0;
 
       try {
-        const res = await fetch(track.url);
-        if (!res.ok) throw new Error("HTTP error");
-
-        const contentLength = parseInt(res.headers.get("Content-Length") || "0", 10);
+        const res = await fetch(track.url, { cache: "no-store" });
+        const total = parseInt(res.headers.get("Content-Length") || "0", 10);
         const reader = res.body.getReader();
         const chunks = [];
 
@@ -1349,237 +1620,167 @@
           const { done, value } = await reader.read();
           if (done) break;
           chunks.push(value);
-          receivedBytes += value.length;
-
-          const elapsedSec = Math.max((performance.now() - startTime) / 1000, 0.05);
-          const speedBps = receivedBytes / elapsedSec;
-          const pct = contentLength ? Math.min(100, Math.round((receivedBytes / contentLength) * 100)) : 50;
-          const etaSec = contentLength && speedBps > 0 ? Math.max(0, Math.ceil((contentLength - receivedBytes) / speedBps)) : 0;
-
-          activeDownloads.set(track.id, { pct, speed: formatSpeed(speedBps) });
-
-          // Update Global Download Manager Bar
-          document.getElementById("dlSpeedText").textContent = `⚡ ${formatSpeed(speedBps)}`;
-          document.getElementById("dlBarFill").style.width = `${pct}%`;
-          document.getElementById("dlBytesText").textContent = contentLength
-            ? `${formatBytes(receivedBytes)} / ${formatBytes(contentLength)}`
-            : `${formatBytes(receivedBytes)} downloaded`;
-          document.getElementById("dlPercentText").textContent = contentLength
-            ? `${pct}% • ETA ${etaSec}s`
-            : `Streaming...`;
-
-          // Update Row Inline Progress Bar
-          const rowBar = document.getElementById(`prog_${CSS.escape(track.id)}`);
-          const rowBtn = document.getElementById(`dlbtn_${CSS.escape(track.id)}`);
-          if (rowBar) rowBar.style.width = `${pct}%`;
-          if (rowBtn) rowBtn.textContent = `${pct}%`;
+          received += value.length;
+          const sec = Math.max((performance.now() - t0) / 1000, 0.05);
+          const mbps = (received / sec) / (1024 * 1024);
+          const pct = total ? Math.min(100, Math.round((received / total) * 100)) : 50;
+          document.getElementById("dlBannerSpeed").textContent = `${mbps.toFixed(2)} MB/s • ${pct}%`;
+          document.getElementById("dlBannerFill").style.width = `${pct}%`;
         }
 
-        const blob = new Blob(chunks, { type: res.headers.get("Content-Type") || "audio/mpeg" });
+        const blob = new Blob(chunks, { type: "audio/mpeg" });
         const db = await openDB();
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).put({
+        db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).put({
           id: track.id,
           title: track.title,
-          artist: track.artist,
-          cover: track.cover,
+          album: ALBUM_BRAND,
           blob
         });
-
-        activeDownloads.delete(track.id);
         offlineCacheMap.set(track.id, {
           ...track,
           url: URL.createObjectURL(blob),
           source: "offline"
         });
-        updateCounts();
+        updateBadges();
         return true;
       } catch (e) {
-        activeDownloads.delete(track.id);
         return false;
       }
     }
 
-    async function downloadSingleOffline(e, encodedId) {
-      e.stopPropagation();
-      const id = decodeURIComponent(encodedId);
-      const track = getAllMergedTracks().find(t => t.id === id);
+    async function downloadCurrentTrack() {
+      if (!currentTrackId) return showToast("Play a song first");
+      const track = getAllMergedTracks().find(t => t.id === currentTrackId);
       if (!track) return;
-
-      if (offlineCacheMap.has(id)) {
-        triggerBrowserDownload(offlineCacheMap.get(id).url, `${track.title}.mp3`);
-        showToast("Saved MP3 to Downloads");
-        return;
-      }
-
       const ok = await saveTrackOfflineWithProgress(track);
-      setTimeout(() => {
-        if (activeDownloads.size === 0) document.getElementById("dlManager").classList.remove("active");
-      }, 1200);
-
+      setTimeout(() => document.getElementById("dlBanner").classList.remove("show"), 1200);
       if (ok) {
-        triggerBrowserDownload(offlineCacheMap.get(id).url, `${track.title}.mp3`);
-        showToast("Downloaded & Saved Offline!");
+        const a = document.createElement("a");
+        a.href = offlineCacheMap.get(track.id).url;
+        a.download = `${track.title}.mp3`;
+        a.click();
+        showToast("Saved Offline & Downloaded!");
         renderTracks();
-      } else {
-        showToast("Download failed. Check connection.");
       }
-    }
-
-    function triggerBrowserDownload(url, filename) {
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    }
-
-    // Parallel Worker Pool for Turbo Speed Batch Downloads
-    async function runBatchDownload(targets, alsoExportFiles = false) {
-      if (!targets.length) return showToast("All selected songs are already offline!");
-
-      const concurrency = turboMode ? 4 : 1; // 4 parallel streams in Turbo Mode!
-      let index = 0;
-      let completed = 0;
-      const total = targets.length;
-
-      showToast(`${turboMode ? "⚡ Turbo 4X" : "Standard"} downloading ${total} songs...`);
-
-      async function worker() {
-        while (index < total) {
-          const currentIdx = index++;
-          const track = targets[currentIdx];
-          const ok = await saveTrackOfflineWithProgress(track, `[${completed + 1}/${total}] `);
-          if (ok) {
-            completed++;
-            if (alsoExportFiles) {
-              const item = offlineCacheMap.get(track.id);
-              if (item) triggerBrowserDownload(item.url, `${track.title}.mp3`);
-            }
-          }
-          renderTracks();
-        }
-      }
-
-      const workers = Array.from({ length: Math.min(concurrency, total) }, () => worker());
-      await Promise.all(workers);
-
-      setTimeout(() => {
-        document.getElementById("dlManager").classList.remove("active");
-      }, 1500);
-      showToast(`✅ Completed ${completed}/${total} songs!`);
     }
 
     async function downloadAllOffline() {
       const targets = cloudTracks.filter(t => !offlineCacheMap.has(t.id));
-      await runBatchDownload(targets, false);
+      if (!targets.length) return showToast("All tracks already saved offline!");
+      for (let i = 0; i < targets.length; i++) {
+        await saveTrackOfflineWithProgress(targets[i], `[${i + 1}/${targets.length}] `);
+      }
+      setTimeout(() => document.getElementById("dlBanner").classList.remove("show"), 1200);
+      renderTracks();
+      showToast("All tracks saved offline!");
     }
 
     async function downloadSelectedOffline() {
-      if (!selectedIds.size) return showToast("Select songs first");
       const targets = getAllMergedTracks().filter(t => selectedIds.has(t.id) && !offlineCacheMap.has(t.id));
       toggleSelectMode();
-      await runBatchDownload(targets, false);
+      for (let i = 0; i < targets.length; i++) {
+        await saveTrackOfflineWithProgress(targets[i], `[${i + 1}/${targets.length}] `);
+      }
+      setTimeout(() => document.getElementById("dlBanner").classList.remove("show"), 1200);
+      renderTracks();
+      showToast("Selected tracks saved offline!");
     }
 
     async function exportSelectedFiles() {
-      if (!selectedIds.size) return showToast("Select songs first");
-      const list = getAllMergedTracks().filter(t => selectedIds.has(t.id));
+      const targets = getAllMergedTracks().filter(t => selectedIds.has(t.id));
       toggleSelectMode();
-      await runBatchDownload(list, true);
+      for (let i = 0; i < targets.length; i++) {
+        await saveTrackOfflineWithProgress(targets[i], `[${i + 1}/${targets.length}] `);
+        const item = offlineCacheMap.get(targets[i].id) || targets[i];
+        const a = document.createElement("a");
+        a.href = item.url;
+        a.download = `${targets[i].title}.mp3`;
+        a.click();
+      }
+      setTimeout(() => document.getElementById("dlBanner").classList.remove("show"), 1200);
     }
 
-    // Local File Opening
     function handleLocalFiles(e) {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
-
-      files.forEach(file => {
-        const id = `local_${file.name}_${file.size}`;
+      files.forEach(f => {
+        const id = `local_${f.name}_${f.size}`;
         if (!localTracks.some(t => t.id === id)) {
           localTracks.push({
             id,
-            title: file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " "),
-            artist: "Local Device File",
-            cover: DEFAULT_COVER,
-            url: URL.createObjectURL(file),
+            title: f.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " "),
+            album: ALBUM_BRAND,
+            cover: "logo.svg",
+            url: URL.createObjectURL(f),
             source: "local"
           });
         }
       });
-
-      updateCounts();
-      setTab("local");
-      showToast(`Loaded ${files.length} local song${files.length > 1 ? "s" : ""}!`);
-      if (!currentTrackId && localTracks.length) {
-        playById(encodeURIComponent(localTracks[0].id));
-      }
+      updateBadges();
+      setSection("local");
+      showToast(`Added ${files.length} local files`);
     }
 
-    // Ultra-Fast Instant-Cache + Background Sync for Cloud Tracks
-    function parseArchiveData(data) {
-      const itemTitle = data.metadata?.title || "MSMI Music Collection";
-      const creator = Array.isArray(data.metadata?.creator)
-        ? data.metadata.creator.join(", ")
-        : (data.metadata?.creator || "MSMI Cloud");
-
-      document.getElementById("collectionTitle").textContent = itemTitle;
-
-      const imgFile = (data.files || []).find(f => /\.(jpg|jpeg|png|webp)$/i.test(f.name) && !f.name.includes("_thumb"));
-      const cover = imgFile
-        ? `https://archive.org/download/${ARCHIVE_ID}/${encodeURIComponent(imgFile.name)}`
-        : DEFAULT_COVER;
-
-      document.getElementById("heroCover").src = cover;
+    function parseArchivePayload(data) {
+      archiveLrcFiles.clear();
+      (data.files || []).forEach(f => {
+        if (/\.lrc$/i.test(f.name)) {
+          const base = f.name.replace(/\.lrc$/i, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+          archiveLrcFiles.set(base, `https://archive.org/download/${ARCHIVE_ID}/${encodeURIComponent(f.name)}`);
+        }
+      });
 
       cloudTracks = (data.files || [])
         .filter(f => /\.(mp3|m4a|ogg|wav)$/i.test(f.name))
-        .map(f => ({
-          id: `cloud_${f.name}`,
-          title: (f.title && f.title.trim()) ? f.title.trim() : f.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " "),
-          artist: f.artist || f.creator || creator,
-          cover,
-          url: `https://archive.org/download/${ARCHIVE_ID}/${encodeURIComponent(f.name)}`,
-          source: "cloud"
-        }));
+        .map(f => {
+          const title = (f.title && f.title.trim()) ? f.title.trim() : f.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ");
+          return {
+            id: `cloud_${f.name}`,
+            title,
+            album: ALBUM_BRAND,
+            cover: artworkCache[title] || "logo.svg",
+            url: `https://archive.org/download/${ARCHIVE_ID}/${encodeURIComponent(f.name)}`,
+            source: "cloud"
+          };
+        });
     }
 
     async function loadCloudTracks(force = false) {
-      const t0 = performance.now();
+      if (isSyncing) return;
+      isSyncing = true;
+      const syncBtn = document.getElementById("syncBtn");
+      const badge = document.getElementById("liveStatusBadge");
+      syncBtn.classList.add("syncing");
+      badge.textContent = "SYNCING LIVE...";
 
-      // 1. Instant Zero-Latency Render from LocalStorage Cache
-      const cachedJson = localStorage.getItem(CACHE_KEY_META);
-      if (cachedJson && !force) {
+      const cached = localStorage.getItem(CACHE_KEY_META);
+      if (cached) {
         try {
-          parseArchiveData(JSON.parse(cachedJson));
-          updateCounts();
+          parseArchivePayload(JSON.parse(cached));
+          updateBadges();
           renderTracks();
-          const ms = Math.round(performance.now() - t0);
-          document.getElementById("loadSpeedMetric").textContent = `⚡ Loaded in ${ms}ms`;
         } catch (e) {}
       }
 
-      // 2. Fetch Fresh Metadata in Background
       try {
-        const q = force ? `?t=${Date.now()}` : "";
-        const res = await fetch(`https://archive.org/metadata/${ARCHIVE_ID}${q}`);
+        const res = await fetch(`https://archive.org/metadata/${ARCHIVE_ID}?_=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
-
         if (data && data.files) {
           localStorage.setItem(CACHE_KEY_META, JSON.stringify(data));
-          parseArchiveData(data);
-          const ms = Math.round(performance.now() - t0);
-          document.getElementById("loadSpeedMetric").textContent = `⚡ Synced in ${ms}ms`;
-          document.getElementById("heroSub").textContent = `${cloudTracks.length} Cloud • ${offlineCacheMap.size} Offline`;
-          if (force) showToast(`Synced in ${ms}ms!`);
+          parseArchivePayload(data);
+          updateBadges();
+          renderTracks();
+          enrichAllCoversInBackground();
+          const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          badge.textContent = `LIVE • ${timeStr}`;
+          if (force) showToast(`Live Synced (${cloudTracks.length} songs)`);
         }
-      } catch (err) {
-        document.getElementById("heroSub").textContent = `Offline Mode • ${offlineCacheMap.size} Saved`;
+      } catch (e) {
+        badge.textContent = "OFFLINE CACHE";
+      } finally {
+        isSyncing = false;
+        syncBtn.classList.remove("syncing");
       }
-
-      updateCounts();
-      renderTracks();
     }
 
     function getAllMergedTracks() {
@@ -1590,101 +1791,141 @@
       return Array.from(map.values());
     }
 
-    function updateCounts() {
-      const all = getAllMergedTracks();
-      document.getElementById("countAll").textContent = all.length;
-      document.getElementById("countOffline").textContent = offlineCacheMap.size;
-      document.getElementById("countLocal").textContent = localTracks.length;
-      document.getElementById("countFav").textContent = favorites.size;
+    function updateBadges() {
+      document.getElementById("badgeAll").textContent = getAllMergedTracks().length;
+      document.getElementById("badgeOffline").textContent = offlineCacheMap.size;
+      document.getElementById("badgeLocal").textContent = localTracks.length;
+      document.getElementById("badgeFav").textContent = favorites.size;
       localStorage.setItem("msmi_favs", JSON.stringify([...favorites]));
     }
 
-    function setTab(tab) {
-      currentTab = tab;
-      ["all", "offline", "local", "fav"].forEach(t => {
-        document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+    function setSection(sec) {
+      currentSection = sec;
+      ["navHome", "navOffline", "navLiked", "navLocal"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("active");
       });
-      const titles = { all: "ALL TRACKS", offline: "OFFLINE DOWNLOADS", local: "LOCAL DEVICE FILES", fav: "LIKED SONGS" };
-      document.getElementById("listHeading").textContent = titles[tab];
+      const map = { all: "navHome", offline: "navOffline", fav: "navLiked", local: "navLocal" };
+      if (map[sec]) document.getElementById(map[sec]).classList.add("active");
+      renderTracks();
+    }
+
+    function setCategoryFilter(cat, btn) {
+      categoryFilter = cat;
+      document.querySelectorAll(".cat-pill").forEach(el => el.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderTracks();
+    }
+
+    function quickFilterArtist(name) {
+      document.getElementById("searchInput").value = name;
+      renderTracks();
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById("btnGridView").classList.toggle("active", mode === "grid");
+      document.getElementById("btnListView").classList.toggle("active", mode === "list");
       renderTracks();
     }
 
     function getVisibleTracks() {
       const q = document.getElementById("searchInput").value.toLowerCase().trim();
       let base = getAllMergedTracks();
-      if (currentTab === "offline") base = Array.from(offlineCacheMap.values());
-      else if (currentTab === "local") base = localTracks;
-      else if (currentTab === "fav") base = base.filter(t => favorites.has(t.id));
 
-      if (!q) return base;
-      return base.filter(t => t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q));
+      if (currentSection === "offline" || categoryFilter === "offline") {
+        base = Array.from(offlineCacheMap.values());
+      } else if (currentSection === "local") {
+        base = localTracks;
+      } else if (currentSection === "fav") {
+        base = base.filter(t => favorites.has(t.id));
+      }
+
+      if (q) base = base.filter(t => t.title.toLowerCase().includes(q));
+      return base;
     }
 
     function renderTracks() {
-      const listEl = document.getElementById("trackList");
-      const visible = getVisibleTracks();
+      const container = document.getElementById("songsContainer");
+      container.className = `songs-container ${viewMode === "grid" ? "grid-view" : "list-view"}`;
+      const list = getVisibleTracks();
 
-      if (!visible.length) {
-        const msgs = {
-          all: "No songs found yet. Tap <b>📂 Local</b> to play phone songs or <b>↻ Sync</b> for cloud songs.",
-          offline: "No offline songs yet. Tap <b>⬇ Save</b> on any track or <b>Turbo Download</b>.",
-          local: "No local files opened yet. Tap <b>📂 Local</b> to pick songs from your phone.",
-          fav: "No liked songs yet. Tap <b>♥</b> on any track."
-        };
-        listEl.innerHTML = `<div class="empty-state">${msgs[currentTab]}</div>`;
+      if (!list.length) {
+        container.innerHTML = `<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--text-dim);background:var(--bg-card);border-radius:16px;">No songs found. Click <b>Sync</b> to fetch live tracks or <b>Open Local Audio</b>.</div>`;
+        renderQueue([]);
         return;
       }
 
-      listEl.innerHTML = visible.map((t, i) => {
-        const isCurrent = t.id === currentTrackId;
-        const isPlaying = isCurrent && !audio.paused;
-        const isSaved = offlineCacheMap.has(t.id);
-        const dlState = activeDownloads.get(t.id);
-        const isLiked = favorites.has(t.id);
-        const isChecked = selectedIds.has(t.id);
+      if (viewMode === "grid") {
+        container.innerHTML = list.map(t => {
+          const isCurr = t.id === currentTrackId;
+          const isPlaying = isCurr && !audio.paused;
+          const isSaved = offlineCacheMap.has(t.id);
+          const isChecked = selectedIds.has(t.id);
 
-        let badgeHtml = "";
-        if (t.source === "local") badgeHtml = `<span class="badge local">LOCAL</span>`;
-        else if (dlState) badgeHtml = `<span class="badge downloading">${dlState.speed}</span>`;
-        else if (isSaved) badgeHtml = `<span class="badge offline">OFFLINE</span>`;
-
-        const btnLabel = dlState ? `${dlState.pct}%` : (isSaved ? "✔ Saved" : "⬇ Save");
-
-        return `
-          <div class="track-item ${isCurrent ? "active" : ""}" onclick="onTrackClick('${encodeURIComponent(t.id)}')">
-            <div class="track-dl-progress" id="prog_${t.id}" style="width: ${dlState ? dlState.pct : 0}%"></div>
-            <input type="checkbox" class="track-checkbox" ${isChecked ? "checked" : ""} onclick="toggleItemSelect(event, '${encodeURIComponent(t.id)}')" />
-            <div class="track-thumb">
-              ${isPlaying ? `<div class="eq-bars"><span></span><span></span><span></span></div>` : `<span>${i + 1}</span>`}
-            </div>
-            <div class="track-meta">
-              <div class="track-name">${escapeHtml(t.title)}</div>
-              <div class="track-sub-row">
-                <span class="track-artist">${escapeHtml(t.artist)}</span>
-                ${badgeHtml}
+          return `
+            <div class="album-card ${isCurr ? "active" : ""} ${isPlaying ? "playing" : ""}" onclick="onCardClick('${encodeURIComponent(t.id)}')">
+              <input type="checkbox" class="row-checkbox" ${isChecked ? "checked" : ""} onclick="toggleItemSelect(event, '${encodeURIComponent(t.id)}')" />
+              <div class="cover-vinyl-stage">
+                <span class="synced-chip">${isSaved ? "Offline Ready" : "Synced Online"}</span>
+                <img class="album-cover-img" src="${t.cover}" onerror="this.src='logo.svg'" alt="${escapeHtml(t.title)}" />
+                <div class="peeking-vinyl"></div>
+              </div>
+              <div class="card-title-row">
+                <div class="card-song-title">${escapeHtml(t.title)}</div>
+              </div>
+              <div class="card-artist">${ALBUM_BRAND}</div>
+              <div class="card-bottom-row">
+                <span class="card-meta-tag">${t.source === "local" ? "Local File" : (isSaved ? "Cached Hi-Fi" : "Hi-Res Stream")}</span>
+                <button class="white-play-circle">${isPlaying ? SVG_PAUSE : SVG_PLAY}</button>
               </div>
             </div>
-            <div class="track-actions">
-              ${t.source !== "local" ? `<button class="row-dl-btn ${isSaved ? "saved" : ""}" id="dlbtn_${t.id}" onclick="downloadSingleOffline(event, '${encodeURIComponent(t.id)}')">${btnLabel}</button>` : ""}
-              <button class="mini-act-btn ${isLiked ? "liked" : ""}" onclick="toggleFav(event, '${encodeURIComponent(t.id)}')">♥</button>
+          `;
+        }).join("");
+      } else {
+        container.innerHTML = list.map((t, idx) => {
+          const isCurr = t.id === currentTrackId;
+          const isSaved = offlineCacheMap.has(t.id);
+          const isChecked = selectedIds.has(t.id);
+
+          return `
+            <div class="list-row ${isCurr ? "active" : ""}" onclick="onCardClick('${encodeURIComponent(t.id)}')">
+              <input type="checkbox" class="row-checkbox" ${isChecked ? "checked" : ""} onclick="toggleItemSelect(event, '${encodeURIComponent(t.id)}')" />
+              <span style="width:20px;font-size:0.78rem;color:var(--text-dim);">${idx + 1}</span>
+              <img class="list-thumb" src="${t.cover}" onerror="this.src='logo.svg'" alt="" />
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:0.88rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(t.title)}</div>
+                <div style="font-size:0.72rem;color:var(--text-dim);">${ALBUM_BRAND}</div>
+              </div>
+              <span class="synced-chip" style="position:static;">${isSaved ? "Offline" : "Online"}</span>
             </div>
+          `;
+        }).join("");
+      }
+
+      renderQueue(list);
+    }
+
+    function renderQueue(list) {
+      const qEl = document.getElementById("queueList");
+      const upcoming = list.slice(0, 5);
+      qEl.innerHTML = upcoming.map(t => `
+        <div class="queue-item" onclick="playById('${encodeURIComponent(t.id)}')">
+          <img src="${t.cover}" onerror="this.src='logo.svg'" alt="" />
+          <div class="queue-meta">
+            <div>${escapeHtml(t.title)}</div>
+            <small>${ALBUM_BRAND}</small>
           </div>
-        `;
-      }).join("");
-
-      updateFullPlayerIcons();
+        </div>
+      `).join("");
     }
 
-    function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
-    }
-
-    function onTrackClick(encodedId) {
+    function onCardClick(encodedId) {
       if (isSelectMode) {
         const id = decodeURIComponent(encodedId);
         if (selectedIds.has(id)) selectedIds.delete(id);
         else selectedIds.add(id);
-        document.getElementById("selectedCount").textContent = selectedIds.size;
+        document.getElementById("selCountText").textContent = selectedIds.size;
         renderTracks();
         return;
       }
@@ -1694,9 +1935,9 @@
     function toggleSelectMode() {
       isSelectMode = !isSelectMode;
       selectedIds.clear();
-      document.getElementById("selectedCount").textContent = "0";
-      document.getElementById("selectToolbar").classList.toggle("show", isSelectMode);
-      document.getElementById("mainContainer").classList.toggle("select-mode", isSelectMode);
+      document.getElementById("selCountText").textContent = "0";
+      document.getElementById("batchBar").classList.toggle("show", isSelectMode);
+      document.getElementById("centerStage").classList.toggle("select-mode", isSelectMode);
       renderTracks();
     }
 
@@ -1705,27 +1946,17 @@
       const id = decodeURIComponent(encodedId);
       if (selectedIds.has(id)) selectedIds.delete(id);
       else selectedIds.add(id);
-      document.getElementById("selectedCount").textContent = selectedIds.size;
+      document.getElementById("selCountText").textContent = selectedIds.size;
     }
 
     function selectAllVisible() {
       getVisibleTracks().forEach(t => selectedIds.add(t.id));
-      document.getElementById("selectedCount").textContent = selectedIds.size;
+      document.getElementById("selCountText").textContent = selectedIds.size;
       renderTracks();
     }
 
-    function preloadUpcomingTrack(currentId) {
-      const list = getVisibleTracks().length ? getVisibleTracks() : getAllMergedTracks();
-      if (list.length < 2) return;
-      const idx = list.findIndex(t => t.id === currentId);
-      const next = list[(idx + 1) % list.length];
-      if (next && next.url) {
-        nextPreloader.src = next.url;
-      }
-    }
-
-    function playById(encodedId) {
-      initAudioEngine();
+    async function playById(encodedId) {
+      initHiFiDSP();
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
 
       const id = decodeURIComponent(encodedId);
@@ -1734,43 +1965,47 @@
 
       currentTrackId = track.id;
       audio.src = track.url;
-      updateFX();
 
-      document.getElementById("miniTitle").textContent = track.title;
-      document.getElementById("miniStatus").textContent = track.source === "local" ? "Playing Local File" : (offlineCacheMap.has(id) ? "Playing Offline (Instant)" : "Fast Streaming...");
-      document.getElementById("fpTitle").textContent = track.title;
-      document.getElementById("fpArtist").textContent = track.artist;
-      document.getElementById("miniCover").src = track.cover;
-      document.getElementById("fpArt").src = track.cover;
+      document.getElementById("bpTitle").textContent = track.title;
+      document.getElementById("featuredTitle").textContent = track.title;
+      document.getElementById("featuredSub").textContent = `${ALBUM_BRAND} • Hi-Fi Studio DSP Active`;
 
-      audio.play().catch(() => {
-        document.getElementById("miniStatus").textContent = "Tap ▶ to start";
-      });
+      // Sync Online Album Artwork if not yet fetched
+      if (track.cover === "logo.svg") {
+        fetchOnlineAlbumCover(track).then(art => {
+          track.cover = art;
+          document.getElementById("bpCover").src = art;
+          document.getElementById("featuredCover").src = art;
+          renderTracks();
+        });
+      } else {
+        document.getElementById("bpCover").src = track.cover;
+        document.getElementById("featuredCover").src = track.cover;
+      }
 
-      preloadUpcomingTrack(id);
-      setupMediaSession(track);
+      audio.play().catch(() => {});
+      loadLiveLyricsForTrack(track);
       renderTracks();
     }
 
-    function playAllVisible() {
-      const list = getVisibleTracks();
-      if (list.length) playById(encodeURIComponent(list[0].id));
-    }
-
     function togglePlay() {
-      initAudioEngine();
-      if (!currentTrackId) return playAllVisible();
+      initHiFiDSP();
+      if (!currentTrackId) {
+        const list = getVisibleTracks();
+        if (list.length) playById(encodeURIComponent(list[0].id));
+        return;
+      }
       if (audio.paused) audio.play();
       else audio.pause();
     }
 
     function nextTrack() {
-      const list = getVisibleTracks().length ? getVisibleTracks() : getAllMergedTracks();
+      const list = getVisibleTracks();
       if (!list.length) return;
       if (isShuffle && list.length > 1) {
-        let rand;
-        do { rand = list[Math.floor(Math.random() * list.length)]; } while (rand.id === currentTrackId);
-        return playById(encodeURIComponent(rand.id));
+        let r;
+        do { r = list[Math.floor(Math.random() * list.length)]; } while (r.id === currentTrackId);
+        return playById(encodeURIComponent(r.id));
       }
       const idx = list.findIndex(t => t.id === currentTrackId);
       playById(encodeURIComponent(list[(idx + 1) % list.length].id));
@@ -1778,144 +2013,87 @@
 
     function prevTrack() {
       if (audio.currentTime > 4) { audio.currentTime = 0; return; }
-      const list = getVisibleTracks().length ? getVisibleTracks() : getAllMergedTracks();
+      const list = getVisibleTracks();
       if (!list.length) return;
       const idx = list.findIndex(t => t.id === currentTrackId);
       playById(encodeURIComponent(list[(idx - 1 + list.length) % list.length].id));
-    }
-
-    function toggleFav(e, encodedId) {
-      e.stopPropagation();
-      const id = decodeURIComponent(encodedId);
-      if (favorites.has(id)) favorites.delete(id);
-      else favorites.add(id);
-      updateCounts();
-      renderTracks();
     }
 
     function toggleCurrentFav() {
       if (!currentTrackId) return;
       if (favorites.has(currentTrackId)) favorites.delete(currentTrackId);
       else favorites.add(currentTrackId);
-      updateCounts();
+      document.getElementById("bpFavBtn").classList.toggle("active", favorites.has(currentTrackId));
+      updateBadges();
       renderTracks();
-    }
-
-    function downloadCurrentTrack() {
-      if (!currentTrackId) return;
-      downloadSingleOffline({ stopPropagation: () => {} }, encodeURIComponent(currentTrackId));
-    }
-
-    function updateFullPlayerIcons() {
-      const favBtn = document.getElementById("fpFavBtn");
-      const dlBtn = document.getElementById("fpDownloadBtn");
-      const isSaved = Boolean(currentTrackId && offlineCacheMap.has(currentTrackId));
-      favBtn.classList.toggle("liked", Boolean(currentTrackId && favorites.has(currentTrackId)));
-      dlBtn.classList.toggle("saved", isSaved);
-      dlBtn.textContent = isSaved ? "✔ Saved" : "⬇ Save";
     }
 
     function toggleShuffle() {
       isShuffle = !isShuffle;
       document.getElementById("shuffleBtn").classList.toggle("active", isShuffle);
-      showToast(isShuffle ? "Shuffle On" : "Shuffle Off");
+      showToast(isShuffle ? "Shuffle Enabled" : "Shuffle Off");
     }
 
     function toggleRepeat() {
-      const modes = ["all", "one", "off"];
-      repeatMode = modes[(modes.indexOf(repeatMode) + 1) % modes.length];
-      const btn = document.getElementById("repeatBtn");
-      btn.classList.toggle("active", repeatMode !== "off");
-      btn.textContent = repeatMode === "one" ? "🔂" : "🔁";
-      showToast(`Repeat: ${repeatMode.toUpperCase()}`);
+      repeatMode = repeatMode === "all" ? "one" : "all";
+      showToast(repeatMode === "one" ? "Repeat Current Track" : "Repeat All");
     }
 
-    function cycleSleepTimer() {
-      const steps = [0, 15, 30, 60];
-      sleepMinutes = steps[(steps.indexOf(sleepMinutes) + 1) % steps.length];
-      clearTimeout(sleepTimerId);
-      if (sleepMinutes === 0) {
-        document.getElementById("sleepStatus").textContent = "Timer: Off";
-        showToast("Sleep Timer Off");
-      } else {
-        document.getElementById("sleepStatus").textContent = `Sleep: ${sleepMinutes}m`;
-        showToast(`Music stops in ${sleepMinutes} mins`);
-        sleepTimerId = setTimeout(() => {
-          audio.pause();
-          sleepMinutes = 0;
-          document.getElementById("sleepStatus").textContent = "Timer: Off";
-        }, sleepMinutes * 60000);
-      }
+    function focusSearch() {
+      const inp = document.getElementById("searchInput");
+      if (inp) inp.focus();
     }
 
-    function openFullPlayer() { document.getElementById("fullPlayer").classList.add("open"); }
-    function closeFullPlayer() { document.getElementById("fullPlayer").classList.remove("open"); }
+    function scrollToLyrics() {
+      document.getElementById("lyricsPanel").scrollIntoView({ behavior: "smooth" });
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove("show"), 2400);
+      el._t = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
     function formatTime(sec) {
-      if (!isFinite(sec) || sec < 0) return "0:00";
+      if (!isFinite(sec)) return "0:00";
       const m = Math.floor(sec / 60);
       const s = Math.floor(sec % 60).toString().padStart(2, "0");
       return `${m}:${s}`;
     }
 
-    function setupMediaSession(track) {
-      if ("mediaSession" in navigator) {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: track.title,
-          artist: track.artist,
-          album: "MSMI Music",
-          artwork: [{ src: track.cover, sizes: "512x512", type: "image/jpeg" }]
-        });
-        navigator.mediaSession.setActionHandler("play", () => audio.play());
-        navigator.mediaSession.setActionHandler("pause", () => audio.pause());
-        navigator.mediaSession.setActionHandler("previoustrack", prevTrack);
-        navigator.mediaSession.setActionHandler("nexttrack", nextTrack);
-      }
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
     }
 
     audio.addEventListener("playing", () => {
       document.body.classList.add("is-playing");
-      document.getElementById("miniStatus").textContent = "Playing";
-      document.getElementById("miniPlayBtn").textContent = "⏸";
-      document.getElementById("fpPlayBtn").textContent = "⏸";
+      document.getElementById("bpPlayBtn").innerHTML = SVG_PAUSE;
       renderTracks();
     });
 
     audio.addEventListener("pause", () => {
       document.body.classList.remove("is-playing");
-      document.getElementById("miniStatus").textContent = "Paused";
-      document.getElementById("miniPlayBtn").textContent = "▶";
-      document.getElementById("fpPlayBtn").textContent = "▶";
+      document.getElementById("bpPlayBtn").innerHTML = SVG_PLAY;
       renderTracks();
-    });
-
-    audio.addEventListener("waiting", () => {
-      document.getElementById("miniStatus").textContent = "Buffering...";
     });
 
     audio.addEventListener("timeupdate", () => {
       if (!audio.duration) return;
       const pct = (audio.currentTime / audio.duration) * 100;
-      document.getElementById("miniProgress").style.width = `${pct}%`;
-      document.getElementById("fpSeek").value = pct;
-      document.getElementById("fpCurrentTime").textContent = formatTime(audio.currentTime);
-      document.getElementById("fpDuration").textContent = formatTime(audio.duration);
+      document.getElementById("bpSeek").value = pct;
+      document.getElementById("bpCurrTime").textContent = formatTime(audio.currentTime);
+      document.getElementById("bpDurTime").textContent = formatTime(audio.duration);
+      syncLyricsHighlight(audio.currentTime);
     });
 
     audio.addEventListener("ended", () => {
       if (repeatMode === "one") { audio.currentTime = 0; audio.play(); }
-      else if (repeatMode === "all") nextTrack();
+      else nextTrack();
     });
 
-    document.getElementById("fpSeek").addEventListener("input", (e) => {
+    document.getElementById("bpSeek").addEventListener("input", (e) => {
       if (audio.duration) audio.currentTime = (e.target.value / 100) * audio.duration;
     });
 
@@ -1923,8 +2101,7 @@
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
 
-    // Load Offline DB & Instant Metadata Cache immediately
-    loadOfflineSongsFromDB().then(() => loadCloudTracks());
+    loadOfflineSongsFromDB().then(() => loadCloudTracks(false));
   </script>
 </body>
 </html>
