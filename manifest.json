@@ -1,7 +1,7 @@
 {
-  "name": "MSMI Music",
+  "name": "MSMI Music Pro",
   "short_name": "MSMI Music",
-  "description": "Stream your personal cloud music library",
+  "description": "Spotify-style Offline & Cloud Music Player with Equalizer",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
