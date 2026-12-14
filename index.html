@@ -1,711 +1,1049 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MSMI AI - Advanced Intelligence Studio</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts: Inter & Fira Code -->
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Marked.js for Markdown parsing -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <!-- Highlight.js for Code Highlighting -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
-    <!-- KaTeX for High-Speed Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#d90429" />
+  <title>MSMI Music</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #fafafa;
+      --surface: rgba(255, 255, 255, 0.85);
+      --surface-red: #fff5f6;
+      --primary: #d90429;
+      --primary-hover: #b80322;
+      --primary-glow: rgba(217, 4, 41, 0.25);
+      --text: #141414;
+      --muted: #6b7280;
+      --border: #f3d5da;
+      --shadow: 0 8px 30px rgba(217, 4, 41, 0.08);
+    }
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: '#fff1f2',
-                            100: '#ffe4e6',
-                            500: '#ef4444',
-                            600: '#dc2626',
-                            700: '#b91c1c',
-                            800: '#991b1b',
-                            900: '#7f1d1d',
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['Fira Code', 'monospace'],
-                    },
-                    boxShadow: {
-                        'glow-red': '0 0 20px rgba(220, 38, 38, 0.25)',
-                        'glow-red-lg': '0 0 35px rgba(220, 38, 38, 0.4)',
-                    }
-                }
-            }
-        }
-    </script>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    <style>
-        /* Custom animations & fine-grained styling */
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 15px rgba(220, 38, 38, 0.2); }
-            50% { box-shadow: 0 0 30px rgba(220, 38, 38, 0.5); }
-        }
+    body {
+      background: linear-gradient(180deg, #fff5f6 0%, #ffffff 35%, #fafafa 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
 
-        .animate-glow {
-            animation: pulseGlow 3s infinite ease-in-out;
-        }
+    /* Top Header & Search */
+    header {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      z-index: 20;
+    }
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f8fafc;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #fca5a5;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #dc2626;
-        }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
 
-        /* Markdown rendered content fine-tuning */
-        .markdown-body p { margin-bottom: 0.85rem; line-height: 1.65; }
-        .markdown-body h1, .markdown-body h2, .markdown-body h3 { 
-            font-weight: 700; 
-            margin-top: 1.2rem; 
-            margin-bottom: 0.6rem; 
-            color: #991b1b; 
-        }
-        .markdown-body h1 { font-size: 1.5rem; border-bottom: 2px solid #fee2e2; padding-bottom: 0.3rem; }
-        .markdown-body h2 { font-size: 1.25rem; }
-        .markdown-body h3 { font-size: 1.1rem; }
-        .markdown-body ul, .markdown-body ol { margin-left: 1.5rem; margin-bottom: 0.85rem; list-style-type: disc; }
-        .markdown-body ol { list-style-type: decimal; }
-        .markdown-body table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; border: 1px solid #fee2e2; }
-        .markdown-body th, .markdown-body td { border: 1px solid #fecdd3; padding: 0.5rem 0.8rem; text-align: left; }
-        .markdown-body th { background-color: #fff1f2; font-weight: 600; color: #991b1b; }
-        .markdown-body blockquote { border-left: 4px solid #dc2626; padding-left: 1rem; color: #4b5563; font-style: italic; background: #fff1f2; margin: 0.8rem 0; padding-top: 0.4rem; padding-bottom: 0.4rem; border-radius: 0 0.375rem 0.375rem 0; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-        /* KaTeX rendering adjustments */
-        .katex-display { margin: 0.8em 0; overflow-x: auto; overflow-y: hidden; padding: 0.4rem 0; }
-        
-        /* Cursor animation for streaming */
-        .streaming-cursor::after {
-            content: '❚';
-            display: inline-block;
-            margin-left: 2px;
-            color: #dc2626;
-            animation: blink 0.8s infinite;
-        }
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-    </style>
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ef233c, #d90429);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    .brand-title span {
+      color: var(--primary);
+    }
+
+    .refresh-btn {
+      background: var(--surface-red);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.95);
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(217, 4, 41, 0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tab-btn {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px var(--primary-glow);
+    }
+
+    /* Main Scrollable Area */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 110px;
+    }
+
+    /* Hero Banner */
+    .hero-card {
+      background: linear-gradient(135deg, #d90429 0%, #9b001c 100%);
+      border-radius: 18px;
+      padding: 18px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 25px rgba(217, 4, 41, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-cover {
+      width: 76px;
+      height: 76px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: rgba(255,255,255,0.18);
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    }
+
+    .hero-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.2);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero-sub {
+      font-size: 0.8rem;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    .hero-play-all {
+      background: #fff;
+      color: var(--primary);
+      border: none;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      font-size: 1.15rem;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      transition: transform 0.15s;
+    }
+
+    .hero-play-all:active {
+      transform: scale(0.92);
+    }
+
+    /* Track List */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .track-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #fff;
+      border: 1px solid #f0e4e6;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .track-item:hover {
+      border-color: #f5b8c2;
+      background: #fff9fa;
+    }
+
+    .track-item.active {
+      background: var(--surface-red);
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(217, 4, 41, 0.08);
+    }
+
+    .track-thumb-wrap {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface-red);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .track-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Equalizer Bars Animation */
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+    }
+
+    .eq-bars span {
+      width: 3px;
+      background: var(--primary);
+      border-radius: 2px;
+      animation: bounce 0.8s infinite ease-in-out;
+    }
+
+    .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+
+    .track-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .track-name {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-item.active .track-name {
+      color: var(--primary);
+    }
+
+    .track-artist {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-btn {
+      background: none;
+      border: none;
+      font-size: 1.15rem;
+      cursor: pointer;
+      padding: 6px;
+      color: #d1d5db;
+      transition: transform 0.15s, color 0.15s;
+    }
+
+    .fav-btn.liked {
+      color: var(--primary);
+      transform: scale(1.1);
+    }
+
+    /* Mini Floating Player Bar */
+    .mini-player {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 30px rgba(217, 4, 41, 0.16);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mini-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-cover {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface-red);
+      flex-shrink: 0;
+    }
+
+    .mini-info {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .mini-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-status {
+      font-size: 0.74rem;
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .mini-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      border: none;
+      background: var(--surface-red);
+      color: var(--primary);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn.main-play {
+      background: var(--primary);
+      color: #fff;
+      width: 42px;
+      height: 42px;
+      font-size: 1.05rem;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    .mini-progress-bg {
+      width: 100%;
+      height: 3px;
+      background: #f3d5da;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.15s linear;
+    }
+
+    /* Fullscreen Now Playing Modal */
+    .full-player {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #fff0f3 0%, #ffffff 55%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 24px 32px;
+      transform: translateY(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .full-player.open {
+      transform: translateY(0);
+    }
+
+    .fp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .fp-close {
+      background: #fff;
+      border: 1px solid var(--border);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .fp-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--primary);
+    }
+
+    .fp-art-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0 24px;
+    }
+
+    .fp-art {
+      width: min(74vw, 290px);
+      height: min(74vw, 290px);
+      border-radius: 24px;
+      object-fit: cover;
+      background: var(--surface-red);
+      box-shadow: 0 20px 45px rgba(217, 4, 41, 0.22);
+      border: 3px solid #fff;
+    }
+
+    .fp-track-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .fp-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fp-artist {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .fp-seek {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 5px;
+      cursor: pointer;
+    }
+
+    .fp-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fp-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 22px;
+      padding: 0 8px;
+    }
+
+    .fp-ctrl-btn {
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 10px;
+      border-radius: 50%;
+      transition: all 0.2s;
+    }
+
+    .fp-ctrl-btn.active {
+      color: var(--primary);
+      background: var(--surface-red);
+    }
+
+    .fp-skip-btn {
+      background: var(--surface-red);
+      border: none;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      font-size: 1.25rem;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .fp-play-btn {
+      background: linear-gradient(135deg, #ef233c, #d90429);
+      border: none;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      font-size: 1.55rem;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 10px 25px var(--primary-glow);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans h-screen flex flex-col overflow-hidden">
+<body>
 
-    <!-- Top Navigation Header -->
-    <header class="bg-white border-b border-red-100 shadow-sm px-4 lg:px-8 py-3 flex items-center justify-between z-20">
-        <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-700 to-brand-500 flex items-center justify-center text-white font-black text-xl shadow-glow-red tracking-wider">
-                M
-            </div>
-            <div>
-                <div class="flex items-center space-x-2">
-                    <h1 class="font-extrabold text-xl tracking-tight text-slate-900">MSMI <span class="text-brand-600">AI</span></h1>
-                    <span class="px-2 py-0.5 text-xs font-semibold bg-red-100 text-brand-700 rounded-full border border-red-200">v3.8 Ultra</span>
-                </div>
-                <p class="text-xs text-slate-500 hidden sm:block">Advanced Mathematical & Analytical Intelligence Studio</p>
-            </div>
-        </div>
-
-        <!-- Action Controls -->
-        <div class="flex items-center space-x-2 sm:space-x-3">
-            <!-- Clear Chat Button -->
-            <button id="clearChatBtn" title="Clear Conversation" class="p-2 text-slate-500 hover:text-brand-600 hover:bg-red-50 rounded-lg transition-colors duration-200">
-                <i class="fa-solid fa-trash-can text-lg"></i>
-            </button>
-
-            <!-- System Prompt / Reasoning Presets -->
-            <select id="modePreset" class="text-xs sm:text-sm bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium text-slate-700 focus:outline-none focus:border-brand-500 transition-all">
-                <option value="math">🧮 Math & Science Expert</option>
-                <option value="code">💻 Software Architect</option>
-                <option value="general">🧠 General Reasoning</option>
-                <option value="concise">⚡ Ultra Fast & Concise</option>
-            </select>
-
-            <!-- Settings Button -->
-            <button id="settingsBtn" class="flex items-center space-x-1.5 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium text-xs sm:text-sm shadow-md hover:shadow-glow-red transition-all duration-200">
-                <i class="fa-solid fa-key"></i>
-                <span class="hidden sm:inline">API Settings</span>
-            </button>
-        </div>
-    </header>
-
-    <!-- Main Workspace Area -->
-    <div class="flex-1 flex overflow-hidden relative">
-
-        <!-- Sidebar (History & Quick Prompts) -->
-        <aside id="sidebar" class="w-72 bg-white border-r border-slate-200 flex flex-col transition-all duration-300 transform -translate-x-full md:translate-x-0 absolute md:relative z-10 h-full">
-            <div class="p-4 border-b border-slate-100 flex justify-between items-center">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Quick Templates</span>
-                <button id="newChatBtn" class="text-xs font-semibold text-brand-600 hover:text-brand-800 flex items-center gap-1">
-                    <i class="fa-solid fa-plus"></i> New Prompt
-                </button>
-            </div>
-            
-            <div class="flex-1 overflow-y-auto p-3 space-y-2">
-                <div class="text-xs font-semibold text-slate-500 px-2 py-1">Mathematics & Logic</div>
-                <button class="preset-prompt w-full text-left p-2.5 rounded-lg text-xs bg-slate-50 hover:bg-red-50 hover:text-brand-700 border border-slate-100 transition-colors text-slate-700 font-medium flex items-center gap-2">
-                    <i class="fa-solid fa-square-root-variable text-brand-500"></i>
-                    Solve & Step Matrix Eigenvalues
-                </button>
-                <button class="preset-prompt w-full text-left p-2.5 rounded-lg text-xs bg-slate-50 hover:bg-red-50 hover:text-brand-700 border border-slate-100 transition-colors text-slate-700 font-medium flex items-center gap-2">
-                    <i class="fa-solid fa-calculator text-brand-500"></i>
-                    Evaluate Integral $\int x^2 \sin(x) dx$
-                </button>
-                <button class="preset-prompt w-full text-left p-2.5 rounded-lg text-xs bg-slate-50 hover:bg-red-50 hover:text-brand-700 border border-slate-100 transition-colors text-slate-700 font-medium flex items-center gap-2">
-                    <i class="fa-solid fa-atom text-brand-500"></i>
-                    Schrödinger Equation Proof
-                </button>
-
-                <div class="text-xs font-semibold text-slate-500 px-2 py-1 mt-4">Code & Engineering</div>
-                <button class="preset-prompt w-full text-left p-2.5 rounded-lg text-xs bg-slate-50 hover:bg-red-50 hover:text-brand-700 border border-slate-100 transition-colors text-slate-700 font-medium flex items-center gap-2">
-                    <i class="fa-code text-brand-500"></i>
-                    Fast Python FFT Algorithm
-                </button>
-                <button class="preset-prompt w-full text-left p-2.5 rounded-lg text-xs bg-slate-50 hover:bg-red-50 hover:text-brand-700 border border-slate-100 transition-colors text-slate-700 font-medium flex items-center gap-2">
-                    <i class="fa-solid fa-microchip text-brand-500"></i>
-                    Optimize C++ Memory Allocation
-                </button>
-            </div>
-
-            <div class="p-3 border-t border-slate-100 bg-slate-50">
-                <div class="flex items-center justify-between text-xs text-slate-500">
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Engine Ready
-                    </span>
-                    <span id="keyStatusBadge" class="text-emerald-600 font-medium">Key Active</span>
-                </div>
-            </div>
-        </aside>
-
-        <!-- Sidebar Toggle Overlay (Mobile) -->
-        <button id="mobileSidebarToggle" class="md:hidden absolute bottom-20 right-4 z-30 w-12 h-12 bg-brand-600 text-white rounded-full shadow-lg flex items-center justify-center focus:outline-none">
-            <i class="fa-solid fa-bars text-lg"></i>
-        </button>
-
-        <!-- Main Chat Canvas -->
-        <main class="flex-1 flex flex-col bg-white h-full overflow-hidden">
-            <!-- Messages Container -->
-            <div id="chatMessages" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
-
-                <!-- Welcome Card -->
-                <div id="welcomeBanner" class="max-w-2xl mx-auto my-8 p-6 rounded-2xl bg-gradient-to-b from-red-50 to-white border border-red-100 text-center shadow-sm">
-                    <div class="w-16 h-16 bg-brand-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl font-black shadow-glow-red animate-glow">
-                        MSMI
-                    </div>
-                    <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Welcome to MSMI AI</h2>
-                    <p class="text-sm text-slate-600 mb-6 leading-relaxed">
-                        An ultra-responsive AI agent tailored for complex mathematical calculations, algorithm design, LaTeX rendering, and deep logical analysis. Powered by Gemini 2.5/3.8 Flash capabilities.
-                    </p>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-                        <div class="p-3 bg-white rounded-xl border border-red-100 shadow-xs">
-                            <i class="fa-solid fa-square-root-variable text-brand-600 mb-1 text-base"></i>
-                            <h3 class="text-xs font-bold text-slate-800">LaTeX Rendering</h3>
-                            <p class="text-xs text-slate-500">Instant formulas with KaTeX engine.</p>
-                        </div>
-                        <div class="p-3 bg-white rounded-xl border border-red-100 shadow-xs">
-                            <i class="fa-solid fa-bolt text-brand-600 mb-1 text-base"></i>
-                            <h3 class="text-xs font-bold text-slate-800">High-Speed Stream</h3>
-                            <p class="text-xs text-slate-500">Real-time typing low latency output.</p>
-                        </div>
-                        <div class="p-3 bg-white rounded-xl border border-red-100 shadow-xs">
-                            <i class="fa-solid fa-shield-halved text-brand-600 mb-1 text-base"></i>
-                            <h3 class="text-xs font-bold text-slate-800">Secure API Key</h3>
-                            <p class="text-xs text-slate-500">Key is kept private in local storage.</p>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Input Controls Area -->
-            <div class="border-t border-slate-100 p-3 sm:p-4 bg-white">
-                <div class="max-w-4xl mx-auto relative">
-
-                    <!-- Prompt Textarea Wrapper -->
-                    <div class="relative flex items-end bg-slate-50 border border-slate-200 rounded-2xl shadow-sm focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-red-100 transition-all">
-                        
-                        <textarea id="userInput" rows="1" placeholder="Ask MSMI AI anything (e.g. solve $e^{i\\pi} + 1 = 0$, code a sorting algorithm)..." 
-                            class="w-full pl-4 pr-24 py-3.5 bg-transparent resize-none text-slate-800 text-sm focus:outline-none max-h-48 overflow-y-auto font-sans"></textarea>
-                        
-                        <div class="absolute right-2 bottom-2 flex items-center space-x-1.5 pb-0.5">
-                            <!-- Voice Input Button -->
-                            <button id="voiceBtn" title="Voice Input" class="p-2 text-slate-400 hover:text-brand-600 hover:bg-white rounded-xl transition-all">
-                                <i class="fa-solid fa-microphone text-base"></i>
-                            </button>
-
-                            <!-- Send Button -->
-                            <button id="sendBtn" class="p-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-medium shadow-md transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
-                                <i class="fa-solid fa-paper-plane text-sm"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="flex justify-between items-center px-2 mt-2 text-[11px] text-slate-400">
-                        <span>Press <kbd class="px-1 py-0.5 bg-slate-100 rounded border text-slate-600 font-mono">Shift + Enter</kbd> for new line</span>
-                        <span id="charCount">0 characters</span>
-                    </div>
-                </div>
-            </div>
-        </main>
+  <!-- Header -->
+  <header>
+    <div class="top-bar">
+      <div class="brand">
+        <div class="brand-logo">M</div>
+        <div class="brand-title">MSMI <span>Music</span></div>
+      </div>
+      <button class="refresh-btn" onclick="loadTracks(true)">↻ Sync</button>
     </div>
 
-    <!-- API Settings Modal -->
-    <div id="settingsModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-200">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-red-100 transform scale-95 transition-transform duration-200">
-            <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
-                <div class="flex items-center space-x-2">
-                    <div class="w-8 h-8 rounded-lg bg-red-100 text-brand-700 flex items-center justify-center font-bold">
-                        <i class="fa-solid fa-gear"></i>
-                    </div>
-                    <h3 class="font-bold text-lg text-slate-900">API Configuration</h3>
-                </div>
-                <button id="closeSettingsBtn" class="text-slate-400 hover:text-slate-600 p-1">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Google Gemini API Key</label>
-                    <div class="relative">
-                        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-red-100 font-mono">
-                        <button id="toggleKeyVis" class="absolute right-3 top-3 text-slate-400 hover:text-slate-600 text-xs">
-                            <i class="fa-solid fa-eye"></i>
-                        </button>
-                    </div>
-                    <p class="text-xs text-slate-500 mt-1">Your API Key is kept in local browser memory and never displayed publicly.</p>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Model Selection</label>
-                    <select id="modelSelect" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-brand-500 font-medium">
-                        <option value="gemini-2.5-flash">gemini-2.5-flash (Ultra Fast & Precise)</option>
-                        <option value="gemini-3-flash-preview">gemini-3-flash-preview (Latest Engine)</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Temperature / Creativity</label>
-                    <div class="flex items-center space-x-3">
-                        <input type="range" id="tempInput" min="0" max="1" step="0.1" value="0.2" class="w-full accent-brand-600">
-                        <span id="tempVal" class="text-xs font-mono font-bold text-brand-700 min-w-[2rem]">0.2</span>
-                    </div>
-                    <p class="text-xs text-slate-400">Lower values (0.1 - 0.3) provide standard deterministic mathematical precision.</p>
-                </div>
-            </div>
-
-            <div class="mt-6 flex justify-end space-x-2 border-t border-slate-100 pt-4">
-                <button id="saveSettingsBtn" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm shadow-md transition-all">
-                    Save Configuration
-                </button>
-            </div>
-        </div>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search songs or artists..." oninput="renderTracks()" />
     </div>
 
-    <!-- JavaScript Application Core Logic -->
-    <script>
-        /************************************************************************
-         * MSMI AI HARDCODED API KEY PLACEHOLDER
-         * Insert your Google Gemini API key here if desired for immediate use:
-         ************************************************************************/
-        const DEFAULT_API_KEY = "AQ.Ab8RN6InwVX3eb6j1ftGZGL1p0iBAv8wPjZcVL14H7YMFSKjRg"; 
+    <div class="tabs">
+      <button class="tab-btn active" id="tabAll" onclick="setTab('all')">All Songs</button>
+      <button class="tab-btn" id="tabFav" onclick="setTab('fav')">Liked ❤️ (<span id="favCount">0</span>)</button>
+    </div>
+  </header>
 
-        // State Management
-        let appState = {
-            apiKey: localStorage.getItem('MSMI_GEMINI_KEY') || (DEFAULT_API_KEY !== "YOUR_GEMINI_API_KEY_HERE" ? DEFAULT_API_KEY : ''),
-            model: localStorage.getItem('MSMI_MODEL') || 'gemini-2.5-flash',
-            temperature: parseFloat(localStorage.getItem('MSMI_TEMP')) || 0.2,
-            mode: 'math',
-            history: [],
-            isGenerating: false
-        };
+  <!-- Main Content -->
+  <main>
+    <div class="hero-card">
+      <img id="heroCover" class="hero-cover" src="https://archive.org/services/img/msmimusic_202612" alt="Album Cover" onerror="this.src='https://cdn-icons-png.flaticon.com/512/727/727218.png'" />
+      <div class="hero-info">
+        <span class="hero-tag">Cloud Playlist</span>
+        <div class="hero-title" id="collectionTitle">MSMI Collection</div>
+        <div class="hero-sub" id="trackCountLabel">Loading library...</div>
+      </div>
+      <button class="hero-play-all" onclick="playAll()" title="Play All">▶</button>
+    </div>
 
-        // Initialize Marked.js Options
-        marked.setOptions({
-            highlight: function(code, lang) {
-                const language = hljs.getLanguage(lang) ? lang : 'plaintext';
-                return hljs.highlight(code, { language }).value;
-            },
-            breaks: true
+    <div class="section-header">
+      <span id="listHeading">TRACKS</span>
+      <span id="shuffleIndicator"></span>
+    </div>
+
+    <div class="track-list" id="trackList">
+      <div class="empty-state">Fetching songs from Archive...</div>
+    </div>
+  </main>
+
+  <!-- Mini Player -->
+  <div class="mini-player" id="miniPlayer">
+    <div class="mini-top">
+      <img id="miniCover" class="mini-cover" src="https://archive.org/services/img/msmimusic_202612" alt="Cover" onerror="this.src='https://cdn-icons-png.flaticon.com/512/727/727218.png'" onclick="openFullPlayer()" />
+      <div class="mini-info" onclick="openFullPlayer()">
+        <div class="mini-title" id="miniTitle">Tap a song to play</div>
+        <div class="mini-status" id="miniStatus">Ready • msmimusic_202612</div>
+      </div>
+      <div class="mini-controls">
+        <button class="icon-btn" onclick="prevTrack()">⏮</button>
+        <button class="icon-btn main-play" id="miniPlayBtn" onclick="togglePlay()">▶</button>
+        <button class="icon-btn" onclick="nextTrack()">⏭</button>
+      </div>
+    </div>
+    <div class="mini-progress-bg">
+      <div class="mini-progress-fill" id="miniProgress"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Now Playing View -->
+  <div class="full-player" id="fullPlayer">
+    <div class="fp-header">
+      <button class="fp-close" onclick="closeFullPlayer()">⌄</button>
+      <div class="fp-label">Now Playing</div>
+      <button class="fp-close" onclick="shareCurrentTrack()" title="Copy Song Link">⤴</button>
+    </div>
+
+    <div class="fp-art-wrap">
+      <img id="fpArt" class="fp-art" src="https://archive.org/services/img/msmimusic_202612" alt="Cover Art" onerror="this.src='https://cdn-icons-png.flaticon.com/512/727/727218.png'" />
+    </div>
+
+    <div class="fp-track-row">
+      <div style="min-width: 0; flex: 1;">
+        <div class="fp-title" id="fpTitle">No Track Selected</div>
+        <div class="fp-artist" id="fpArtist">MSMI Music</div>
+      </div>
+      <button class="fav-btn" id="fpFavBtn" onclick="toggleCurrentFav()">♥</button>
+    </div>
+
+    <input type="range" class="fp-seek" id="fpSeek" value="0" min="0" max="100" step="0.1" />
+    <div class="fp-times">
+      <span id="fpCurrentTime">0:00</span>
+      <span id="fpDuration">0:00</span>
+    </div>
+
+    <div class="fp-controls">
+      <button class="fp-ctrl-btn" id="shuffleBtn" onclick="toggleShuffle()" title="Shuffle">🔀</button>
+      <button class="fp-skip-btn" onclick="prevTrack()">⏮</button>
+      <button class="fp-play-btn" id="fpPlayBtn" onclick="togglePlay()">▶</button>
+      <button class="fp-skip-btn" onclick="nextTrack()">⏭</button>
+      <button class="fp-ctrl-btn" id="repeatBtn" onclick="toggleRepeat()" title="Repeat">🔁</button>
+    </div>
+  </div>
+
+  <script>
+    const ARCHIVE_ID = "msmimusic_202612";
+    const DEFAULT_COVER = `https://archive.org/services/img/${ARCHIVE_ID}`;
+    const FALLBACK_ICON = "https://cdn-icons-png.flaticon.com/512/727/727218.png";
+
+    const audio = new Audio();
+    audio.preload = "metadata";
+
+    let allTracks = [];
+    let currentTrackId = null;
+    let currentTab = "all";
+    let isShuffle = false;
+    let repeatMode = "all"; // 'all' | 'one' | 'off'
+    let favorites = new Set(JSON.parse(localStorage.getItem("msmi_favs") || "[]"));
+
+    function saveFavorites() {
+      localStorage.setItem("msmi_favs", JSON.stringify([...favorites]));
+      document.getElementById("favCount").textContent = favorites.size;
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function cleanTitle(filename, metaTitle) {
+      if (metaTitle && metaTitle.trim()) return metaTitle.trim();
+      return filename
+        .replace(/\.(mp3|m4a|ogg|wav|flac)$/i, "")
+        .replace(/[_-]+/g, " ")
+        .trim();
+    }
+
+    async function loadTracks(forceRefresh = false) {
+      const listEl = document.getElementById("trackList");
+      listEl.innerHTML = `<div class="empty-state">Syncing songs from ${ARCHIVE_ID}...</div>`;
+
+      try {
+        const cacheBuster = forceRefresh ? `?t=${Date.now()}` : "";
+        const res = await fetch(`https://archive.org/metadata/${ARCHIVE_ID}${cacheBuster}`);
+        const data = await res.json();
+
+        if (!data || !data.files) {
+          listEl.innerHTML = `<div class="empty-state">No item found for <b>${ARCHIVE_ID}</b> yet. Make sure files have finished deriving on Archive.org.</div>`;
+          return;
+        }
+
+        const itemTitle = data.metadata?.title || "MSMI Music Collection";
+        const defaultCreator = Array.isArray(data.metadata?.creator)
+          ? data.metadata.creator.join(", ")
+          : (data.metadata?.creator || "MSMI Cloud");
+
+        document.getElementById("collectionTitle").textContent = itemTitle;
+
+        // Look for an uploaded cover image inside the item
+        const imageFile = data.files.find(f =>
+          /\.(jpg|jpeg|png|webp)$/i.test(f.name) && !f.name.includes("_thumb")
+        );
+        const itemCover = imageFile
+          ? `https://archive.org/download/${ARCHIVE_ID}/${encodeURIComponent(imageFile.name)}`
+          : DEFAULT_COVER;
+
+        document.getElementById("heroCover").src = itemCover;
+        document.getElementById("miniCover").src = itemCover;
+        document.getElementById("fpArt").src = itemCover;
+
+        const audioExts = /\.(mp3|m4a|ogg|wav)$/i;
+        allTracks = data.files
+          .filter(f => audioExts.test(f.name))
+          .map((f, idx) => ({
+            id: f.name,
+            index: idx,
+            title: cleanTitle(f.name, f.title),
+            artist: f.artist || f.creator || defaultCreator,
+            cover: itemCover,
+            url: `https://archive.org/download/${ARCHIVE_ID}/${encodeURIComponent(f.name)}`
+          }));
+
+        document.getElementById("trackCountLabel").textContent = `${allTracks.length} track${allTracks.length === 1 ? "" : "s"} • Streaming`;
+        saveFavorites();
+        renderTracks();
+      } catch (err) {
+        listEl.innerHTML = `<div class="empty-state">Unable to connect to Archive.org. Check your internet and tap <b>↻ Sync</b>.</div>`;
+      }
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.getElementById("tabAll").classList.toggle("active", tab === "all");
+      document.getElementById("tabFav").classList.toggle("active", tab === "fav");
+      document.getElementById("listHeading").textContent = tab === "all" ? "ALL TRACKS" : "LIKED SONGS";
+      renderTracks();
+    }
+
+    function getFilteredTracks() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      return allTracks.filter(t => {
+        const matchesTab = currentTab === "all" || favorites.has(t.id);
+        const matchesQuery = !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q);
+        return matchesTab && matchesQuery;
+      });
+    }
+
+    function renderTracks() {
+      const listEl = document.getElementById("trackList");
+      const visible = getFilteredTracks();
+
+      if (!visible.length) {
+        listEl.innerHTML = `<div class="empty-state">${currentTab === "fav" ? "No liked songs yet. Tap ♥ on any track." : "No matching songs found."}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = visible.map((track, i) => {
+        const isCurrent = track.id === currentTrackId;
+        const isPlaying = isCurrent && !audio.paused;
+        const isLiked = favorites.has(track.id);
+
+        return `
+          <div class="track-item ${isCurrent ? "active" : ""}" onclick="playById('${encodeURIComponent(track.id)}')">
+            <div class="track-thumb-wrap">
+              ${isPlaying
+                ? `<div class="eq-bars"><span></span><span></span><span></span></div>`
+                : `<span>${i + 1}</span>`
+              }
+            </div>
+            <div class="track-meta">
+              <div class="track-name">${escapeHtml(track.title)}</div>
+              <div class="track-artist">${escapeHtml(track.artist)}</div>
+            </div>
+            <button class="fav-btn ${isLiked ? "liked" : ""}" onclick="toggleFav(event, '${encodeURIComponent(track.id)}')">♥</button>
+          </div>
+        `;
+      }).join("");
+
+      updateCurrentFavUI();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function playById(encodedId) {
+      const id = decodeURIComponent(encodedId);
+      const track = allTracks.find(t => t.id === id);
+      if (!track) return;
+
+      currentTrackId = track.id;
+      audio.src = track.url;
+
+      document.getElementById("miniTitle").textContent = track.title;
+      document.getElementById("miniStatus").textContent = "Buffering...";
+      document.getElementById("fpTitle").textContent = track.title;
+      document.getElementById("fpArtist").textContent = track.artist;
+      document.getElementById("miniCover").src = track.cover;
+      document.getElementById("fpArt").src = track.cover;
+
+      audio.play().catch(() => {
+        document.getElementById("miniStatus").textContent = "Tap ▶ to play";
+      });
+
+      setupMediaSession(track);
+      renderTracks();
+    }
+
+    function playAll() {
+      const list = getFilteredTracks();
+      if (list.length) playById(encodeURIComponent(list[0].id));
+    }
+
+    function togglePlay() {
+      if (!currentTrackId) return playAll();
+      if (audio.paused) audio.play();
+      else audio.pause();
+    }
+
+    function nextTrack() {
+      if (!allTracks.length) return;
+      if (isShuffle && allTracks.length > 1) {
+        let rand;
+        do {
+          rand = allTracks[Math.floor(Math.random() * allTracks.length)];
+        } while (rand.id === currentTrackId);
+        return playById(encodeURIComponent(rand.id));
+      }
+      const idx = allTracks.findIndex(t => t.id === currentTrackId);
+      const next = allTracks[(idx + 1) % allTracks.length];
+      playById(encodeURIComponent(next.id));
+    }
+
+    function prevTrack() {
+      if (!allTracks.length) return;
+      if (audio.currentTime > 4) {
+        audio.currentTime = 0;
+        return;
+      }
+      const idx = allTracks.findIndex(t => t.id === currentTrackId);
+      const prev = allTracks[(idx - 1 + allTracks.length) % allTracks.length];
+      playById(encodeURIComponent(prev.id));
+    }
+
+    function toggleFav(e, encodedId) {
+      e.stopPropagation();
+      const id = decodeURIComponent(encodedId);
+      if (favorites.has(id)) favorites.delete(id);
+      else favorites.add(id);
+      saveFavorites();
+      renderTracks();
+    }
+
+    function toggleCurrentFav() {
+      if (!currentTrackId) return;
+      if (favorites.has(currentTrackId)) favorites.delete(currentTrackId);
+      else favorites.add(currentTrackId);
+      saveFavorites();
+      renderTracks();
+    }
+
+    function updateCurrentFavUI() {
+      const fpFav = document.getElementById("fpFavBtn");
+      if (currentTrackId && favorites.has(currentTrackId)) fpFav.classList.add("liked");
+      else fpFav.classList.remove("liked");
+    }
+
+    function toggleShuffle() {
+      isShuffle = !isShuffle;
+      document.getElementById("shuffleBtn").classList.toggle("active", isShuffle);
+      document.getElementById("shuffleIndicator").textContent = isShuffle ? "SHUFFLE ON" : "";
+    }
+
+    function toggleRepeat() {
+      const modes = ["all", "one", "off"];
+      repeatMode = modes[(modes.indexOf(repeatMode) + 1) % modes.length];
+      const btn = document.getElementById("repeatBtn");
+      btn.classList.toggle("active", repeatMode !== "off");
+      btn.textContent = repeatMode === "one" ? "🔂" : "🔁";
+    }
+
+    function openFullPlayer() {
+      document.getElementById("fullPlayer").classList.add("open");
+    }
+
+    function closeFullPlayer() {
+      document.getElementById("fullPlayer").classList.remove("open");
+    }
+
+    function shareCurrentTrack() {
+      const track = allTracks.find(t => t.id === currentTrackId);
+      if (!track) return;
+      if (navigator.share) {
+        navigator.share({ title: track.title, url: track.url }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(track.url);
+        alert("Direct audio link copied!");
+      }
+    }
+
+    function setupMediaSession(track) {
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title,
+          artist: track.artist,
+          album: "MSMI Music",
+          artwork: [{ src: track.cover, sizes: "512x512", type: "image/jpeg" }]
         });
+        navigator.mediaSession.setActionHandler("play", () => audio.play());
+        navigator.mediaSession.setActionHandler("pause", () => audio.pause());
+        navigator.mediaSession.setActionHandler("previoustrack", prevTrack);
+        navigator.mediaSession.setActionHandler("nexttrack", nextTrack);
+      }
+    }
 
-        // System Prompt Presets
-        const SYSTEM_PROMPTS = {
-            math: `You are MSMI AI, a premier mathematical and analytical computing engine. 
-- Always express mathematical concepts using LaTeX syntax ($...$ for inline and $$...$$ for block equations).
-- Show step-by-step rigorous proofs, calculations, and explanations.
-- Be precise, clean, structured, and logical.`,
-            code: `You are MSMI AI, an expert software architect and algorithm engineer.
-- Provide production-grade, highly efficient code.
-- Always wrap code blocks with appropriate markdown language specifiers.
-- Explain time/space complexity using Big-O notation.`,
-            general: `You are MSMI AI, an advanced AI reasoning system with deep problem-solving skills. Be concise, articulate, and accurate.`,
-            concise: `You are MSMI AI. Provide ultra-concise, rapid direct answers with zero filler text.`
-        };
+    // Audio Events
+    audio.addEventListener("playing", () => {
+      document.getElementById("miniStatus").textContent = "Playing";
+      document.getElementById("miniPlayBtn").textContent = "⏸";
+      document.getElementById("fpPlayBtn").textContent = "⏸";
+      renderTracks();
+    });
 
-        // DOM Elements
-        const chatMessages = document.getElementById('chatMessages');
-        const userInput = document.getElementById('userInput');
-        const sendBtn = document.getElementById('sendBtn');
-        const voiceBtn = document.getElementById('voiceBtn');
-        const settingsBtn = document.getElementById('settingsBtn');
-        const settingsModal = document.getElementById('settingsModal');
-        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
-        const saveSettingsBtn = document.getElementById('saveSettingsBtn');
-        const apiKeyInput = document.getElementById('apiKeyInput');
-        const toggleKeyVis = document.getElementById('toggleKeyVis');
-        const modelSelect = document.getElementById('modelSelect');
-        const tempInput = document.getElementById('tempInput');
-        const tempVal = document.getElementById('tempVal');
-        const modePreset = document.getElementById('modePreset');
-        const clearChatBtn = document.getElementById('clearChatBtn');
-        const welcomeBanner = document.getElementById('welcomeBanner');
-        const keyStatusBadge = document.getElementById('keyStatusBadge');
-        const mobileSidebarToggle = document.getElementById('mobileSidebarToggle');
-        const sidebar = document.getElementById('sidebar');
+    audio.addEventListener("pause", () => {
+      document.getElementById("miniStatus").textContent = "Paused";
+      document.getElementById("miniPlayBtn").textContent = "▶";
+      document.getElementById("fpPlayBtn").textContent = "▶";
+      renderTracks();
+    });
 
-        // Initialize Application
-        window.addEventListener('DOMContentLoaded', () => {
-            updateKeyStatusUI();
-            setupEventListeners();
-            autoResizeTextarea();
-        });
+    audio.addEventListener("waiting", () => {
+      document.getElementById("miniStatus").textContent = "Buffering...";
+    });
 
-        function updateKeyStatusUI() {
-            if (appState.apiKey && appState.apiKey.trim() !== '') {
-                keyStatusBadge.textContent = 'Key Active';
-                keyStatusBadge.className = 'text-emerald-600 font-medium';
-            } else {
-                keyStatusBadge.textContent = 'Key Missing';
-                keyStatusBadge.className = 'text-brand-600 font-medium';
-            }
-        }
+    audio.addEventListener("timeupdate", () => {
+      if (!audio.duration) return;
+      const pct = (audio.currentTime / audio.duration) * 100;
+      document.getElementById("miniProgress").style.width = `${pct}%`;
+      document.getElementById("fpSeek").value = pct;
+      document.getElementById("fpCurrentTime").textContent = formatTime(audio.currentTime);
+      document.getElementById("fpDuration").textContent = formatTime(audio.duration);
+    });
 
-        function setupEventListeners() {
-            // Send Click & Enter Key
-            sendBtn.addEventListener('click', handleSendMessage);
-            userInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSendMessage();
-                }
-            });
+    audio.addEventListener("ended", () => {
+      if (repeatMode === "one") {
+        audio.currentTime = 0;
+        audio.play();
+      } else if (repeatMode === "all") {
+        nextTrack();
+      } else {
+        const idx = allTracks.findIndex(t => t.id === currentTrackId);
+        if (idx + 1 < allTracks.length) nextTrack();
+      }
+    });
 
-            // Character Counter & Auto Resize Textarea
-            userInput.addEventListener('input', () => {
-                document.getElementById('charCount').textContent = `${userInput.value.length} characters`;
-                autoResizeTextarea();
-            });
+    document.getElementById("fpSeek").addEventListener("input", (e) => {
+      if (audio.duration) {
+        audio.currentTime = (e.target.value / 100) * audio.duration;
+      }
+    });
 
-            // Settings Modal Open/Close
-            settingsBtn.addEventListener('click', () => {
-                apiKeyInput.value = appState.apiKey;
-                modelSelect.value = appState.model;
-                tempInput.value = appState.temperature;
-                tempVal.textContent = appState.temperature;
-                settingsModal.classList.remove('hidden');
-                setTimeout(() => {
-                    settingsModal.classList.remove('opacity-0');
-                    settingsModal.firstElementChild.classList.remove('scale-95');
-                }, 10);
-            });
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
 
-            closeSettingsBtn.addEventListener('click', closeSettings);
-
-            // Toggle Password Visibility for API key input
-            toggleKeyVis.addEventListener('click', () => {
-                const type = apiKeyInput.getAttribute('type') === 'password' ? 'text' : 'password';
-                apiKeyInput.setAttribute('type', type);
-                toggleKeyVis.innerHTML = type === 'password' ? '<i class="fa-solid fa-eye"></i>' : '<i class="fa-solid fa-eye-slash"></i>';
-            });
-
-            // Save Settings
-            saveSettingsBtn.addEventListener('click', () => {
-                appState.apiKey = apiKeyInput.value.trim();
-                appState.model = modelSelect.value;
-                appState.temperature = parseFloat(tempInput.value);
-
-                localStorage.setItem('MSMI_GEMINI_KEY', appState.apiKey);
-                localStorage.setItem('MSMI_MODEL', appState.model);
-                localStorage.setItem('MSMI_TEMP', appState.temperature);
-
-                updateKeyStatusUI();
-                closeSettings();
-            });
-
-            tempInput.addEventListener('input', () => {
-                tempVal.textContent = tempInput.value;
-            });
-
-            // Mode Selector Change
-            modePreset.addEventListener('change', (e) => {
-                appState.mode = e.target.value;
-            });
-
-            // Clear Chat History
-            clearChatBtn.addEventListener('click', () => {
-                appState.history = [];
-                chatMessages.innerHTML = '';
-                if (welcomeBanner) chatMessages.appendChild(welcomeBanner);
-            });
-
-            // Preset Prompt Cards
-            document.querySelectorAll('.preset-prompt').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const text = btn.innerText.trim();
-                    userInput.value = text;
-                    autoResizeTextarea();
-                    handleSendMessage();
-                });
-            });
-
-            // Voice Input setup (Web Speech API)
-            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-                const recognition = new SpeechRecognition();
-                recognition.continuous = false;
-                recognition.interimResults = false;
-
-                recognition.onresult = (e) => {
-                    const transcript = e.results[0][0].transcript;
-                    userInput.value += (userInput.value ? ' ' : '') + transcript;
-                    autoResizeTextarea();
-                    voiceBtn.classList.remove('text-brand-600', 'animate-pulse');
-                };
-
-                recognition.onerror = () => {
-                    voiceBtn.classList.remove('text-brand-600', 'animate-pulse');
-                };
-
-                recognition.onend = () => {
-                    voiceBtn.classList.remove('text-brand-600', 'animate-pulse');
-                };
-
-                voiceBtn.addEventListener('click', () => {
-                    voiceBtn.classList.add('text-brand-600', 'animate-pulse');
-                    recognition.start();
-                });
-            } else {
-                voiceBtn.style.display = 'none';
-            }
-
-            // Mobile Sidebar Toggle
-            mobileSidebarToggle.addEventListener('click', () => {
-                sidebar.classList.toggle('-translate-x-full');
-            });
-        }
-
-        function closeSettings() {
-            settingsModal.classList.add('opacity-0');
-            settingsModal.firstElementChild.classList.add('scale-95');
-            setTimeout(() => {
-                settingsModal.classList.add('hidden');
-            }, 200);
-        }
-
-        function autoResizeTextarea() {
-            userInput.style.height = 'auto';
-            userInput.style.height = Math.min(userInput.scrollHeight, 192) + 'px';
-        }
-
-        // Main Messaging Logic
-        async function handleSendMessage() {
-            const text = userInput.value.trim();
-            if (!text || appState.isGenerating) return;
-
-            if (!appState.apiKey) {
-                alert("Please click on 'API Settings' to enter your Google Gemini API Key.");
-                settingsBtn.click();
-                return;
-            }
-
-            // Hide Banner
-            if (welcomeBanner && welcomeBanner.parentNode) {
-                welcomeBanner.remove();
-            }
-
-            // Render User Message
-            appendMessage('user', text);
-            userInput.value = '';
-            autoResizeTextarea();
-
-            // Prepare Assistant Placeholder
-            const botMessageEl = appendMessage('assistant', '');
-            const contentDiv = botMessageEl.querySelector('.markdown-body');
-            contentDiv.classList.add('streaming-cursor');
-
-            appState.isGenerating = true;
-            sendBtn.disabled = true;
-
-            try {
-                // Build Payload with System Instructions and Chat History
-                const payloadContents = [
-                    ...appState.history.map(msg => ({
-                        role: msg.role === 'user' ? 'user' : 'model',
-                        parts: [{ text: msg.content }]
-                    })),
-                    { role: 'user', parts: [{ text: text }] }
-                ];
-
-                const systemInstructionText = SYSTEM_PROMPTS[appState.mode] || SYSTEM_PROMPTS.math;
-                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${appState.model}:streamGenerateContent?alt=sse&key=${appState.apiKey}`;
-
-                const response = await fetch(endpoint, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: payloadContents,
-                        systemInstruction: { parts: [{ text: systemInstructionText }] },
-                        generationConfig: {
-                            temperature: appState.temperature,
-                        }
-                    })
-                });
-
-                if (!response.ok) {
-                    const errData = await response.json().catch(() => ({}));
-                    throw new Error(errData.error?.message || `API Error: ${response.status}`);
-                }
-
-                // Process Server-Sent Events (SSE) Streaming
-                const reader = response.body.getReader();
-                const decoder = new TextDecoder();
-                let fullResponseText = '';
-                let buffer = '';
-
-                while (true) {
-                    const { done, value } = await reader.read();
-                    if (done) break;
-
-                    buffer += decoder.decode(value, { stream: true });
-                    const lines = buffer.split('\n');
-                    buffer = lines.pop(); // keep partial line in buffer
-
-                    for (const line of lines) {
-                        if (line.startsWith('data: ')) {
-                            const jsonStr = line.replace('data: ', '').trim();
-                            if (jsonStr === '[DONE]') continue;
-                            try {
-                                const parsed = JSON.parse(jsonStr);
-                                const chunkText = parsed.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                                fullResponseText += chunkText;
-
-                                // Update UI dynamically
-                                contentDiv.innerHTML = marked.parse(fullResponseText);
-                                renderMathInElement(contentDiv, {
-                                    delimiters: [
-                                        {left: '$$', right: '$$', display: true},
-                                        {left: '$', right: '$', display: false},
-                                        {left: '\\(', right: '\\)', display: false},
-                                        {left: '\\[', right: '\\]', display: true}
-                                    ],
-                                    throwOnError: false
-                                });
-                                scrollToBottom();
-                            } catch (e) {
-                                // Ignore json parse errors for split chunks
-                            }
-                        }
-                    }
-                }
-
-                contentDiv.classList.remove('streaming-cursor');
-                
-                // Add to internal history
-                appState.history.push({ role: 'user', content: text });
-                appState.history.push({ role: 'assistant', content: fullResponseText });
-
-                // Attach Copy code events
-                attachCopyButtons(botMessageEl);
-
-            } catch (err) {
-                contentDiv.classList.remove('streaming-cursor');
-                contentDiv.innerHTML = `<div class="p-3 bg-red-50 border border-red-200 text-brand-700 rounded-lg font-medium text-xs">
-                    <i class="fa-solid fa-triangle-exclamation mr-1"></i> Error: ${err.message}
-                </div>`;
-            } finally {
-                appState.isGenerating = false;
-                sendBtn.disabled = false;
-            }
-        }
-
-        // DOM Message Renderer
-        function appendMessage(role, content) {
-            const wrapper = document.createElement('div');
-            wrapper.className = `flex gap-3 max-w-4xl mx-auto ${role === 'user' ? 'justify-end' : 'justify-start'}`;
-
-            if (role === 'user') {
-                wrapper.innerHTML = `
-                    <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 bg-brand-600 text-white shadow-sm font-sans text-sm">
-                        ${escapeHtml(content).replace(/\n/g, '<br>')}
-                    </div>
-                    <div class="w-8 h-8 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs flex-shrink-0">
-                        You
-                    </div>
-                `;
-            } else {
-                wrapper.innerHTML = `
-                    <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-700 to-brand-500 text-white flex items-center justify-center font-black text-xs shadow-glow-red flex-shrink-0 mt-1">
-                        M
-                    </div>
-                    <div class="max-w-[85%] sm:max-w-[85%] bg-slate-50 border border-red-50 rounded-2xl px-5 py-4 text-slate-800 shadow-sm relative group">
-                        <div class="markdown-body text-sm"></div>
-                    </div>
-                `;
-            }
-
-            chatMessages.appendChild(wrapper);
-            scrollToBottom();
-            return wrapper;
-        }
-
-        function scrollToBottom() {
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-
-        function escapeHtml(str) {
-            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        }
-
-        function attachCopyButtons(container) {
-            const preBlocks = container.querySelectorAll('pre');
-            preBlocks.forEach((pre) => {
-                if (pre.querySelector('.copy-btn')) return;
-                const button = document.createElement('button');
-                button.className = 'copy-btn absolute top-2 right-2 bg-slate-700 text-slate-200 text-xs px-2 py-1 rounded hover:bg-slate-600 transition-colors';
-                button.innerHTML = '<i class="fa-regular fa-copy"></i> Copy';
-                pre.style.position = 'relative';
-                
-                button.addEventListener('click', () => {
-                    const code = pre.querySelector('code')?.innerText || pre.innerText;
-                    navigator.clipboard.writeText(code).then(() => {
-                        button.innerHTML = '<i class="fa-solid fa-check text-emerald-400"></i> Copied!';
-                        setTimeout(() => {
-                            button.innerHTML = '<i class="fa-regular fa-copy"></i> Copy';
-                        }, 2000);
-                    });
-                });
-                pre.appendChild(button);
-            });
-        }
-    </script>
+    loadTracks();
+  </script>
 </body>
 </html>
