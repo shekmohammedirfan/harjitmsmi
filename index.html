@@ -105,12 +105,24 @@
       transform: scale(1.02);
       text-shadow: 0 0 18px rgba(239, 35, 60, 0.45);
     }
+
+    .bottom-lyrics-drawer {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .bottom-lyrics-drawer.open {
+      max-height: 220px;
+      opacity: 1;
+    }
   </style>
 </head>
 <body class="flex flex-col min-h-screen select-none">
 
   <!-- Main 3-Column App Shell -->
-  <div class="flex-1 grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_320px] gap-3 p-3 pb-28 max-w-[1680px] w-full mx-auto">
+  <div class="flex-1 grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_320px] gap-3 p-3 pb-36 max-w-[1680px] w-full mx-auto">
 
     <!-- LEFT SIDEBAR -->
     <aside class="bg-[#0d1424]/95 border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between gap-4">
@@ -255,10 +267,11 @@
           <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#ef233c] mb-1">
             <span>Now Playing</span>
             <span id="featuredSourceBadge" class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-200 font-semibold">MSMI STUDIO</span>
-            <span id="audioEngineBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold">AUDIO READY</span>
+            <span id="audioEngineBadge" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">REAL AUDIO ONLY</span>
           </div>
           <h2 id="featuredTitle" class="text-lg font-extrabold text-white truncate">Select a track</h2>
           <p id="featuredArtist" class="text-xs text-slate-300 truncate">MSMI MUSIC • Album: MSMI MUSIC</p>
+          <p id="playbackErrorBanner" class="hidden mt-1.5 text-xs font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2.5 py-1.5"></p>
           <div class="mt-2.5 flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <button id="featuredPlayBtn" class="px-4 py-1.5 rounded-full bg-[#ef233c] hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-rose-950/60 transition">
               <span id="featuredPlayIcon">▶</span>
@@ -267,6 +280,10 @@
             <button id="featuredLikeBtn" class="px-3 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1 transition">
               <span>♡</span>
               <span>Like</span>
+            </button>
+            <button id="featuredLyricsScrollBtn" class="px-3 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700 text-rose-200 text-xs font-semibold flex items-center gap-1 transition">
+              <span>♪</span>
+              <span>Synced Lyrics</span>
             </button>
           </div>
         </div>
@@ -305,7 +322,7 @@
       </section>
 
       <!-- Live Auto-Scrolling Tamil, Tanglish & Synced Lyrics Box -->
-      <section class="bg-[#121c33] border border-slate-800 rounded-2xl p-4">
+      <section id="mainLyricsSection" class="bg-[#121c33] border border-slate-800 rounded-2xl p-4">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-[#ef233c]"></span>
@@ -317,7 +334,7 @@
         </div>
 
         <div id="lyricsScrollBox" class="mt-3 h-48 overflow-y-auto space-y-2 pr-2 scroll-smooth">
-          <p class="text-xs text-slate-400">Click Play on any track to start audible playback and live synced lyrics.</p>
+          <p class="text-xs text-slate-400">Play a real audio track or local MP3 to view live synced lyrics.</p>
         </div>
       </section>
     </main>
@@ -383,62 +400,95 @@
     </aside>
   </div>
 
-  <!-- BOTTOM FULL-WIDTH PLAYER BAR -->
-  <footer class="fixed bottom-0 inset-x-0 bg-[#090e1a]/95 backdrop-blur-md border-t border-slate-800/90 px-4 py-2.5 z-40">
-    <div class="max-w-[1680px] mx-auto grid grid-cols-1 md:grid-cols-[1fr_1.4fr_1fr] items-center gap-3">
-      <!-- Track Info + Spinning Vinyl Thumb -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="relative w-12 h-12 shrink-0">
-          <img id="barCover" src="" alt="Track Cover" class="w-12 h-12 rounded-lg object-cover border border-white/10" />
-          <div id="barVinylBadge" class="w-5 h-5 rounded-full bg-[#070b14] border border-[#ef233c] flex items-center justify-center absolute -bottom-1 -right-1 vinyl-spin vinyl-paused">
-            <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+  <!-- BOTTOM FULL-WIDTH PLAYER BAR WITH LIVE LYRICS & EXPANDABLE LYRICS DRAWER -->
+  <footer id="bottomPlayerBar" class="fixed bottom-0 inset-x-0 bg-[#090e1a]/95 backdrop-blur-md border-t border-slate-800/90 px-4 py-2.5 z-40">
+    <div class="max-w-[1680px] mx-auto space-y-2">
+      <!-- Expandable Bottom Lyrics Drawer (Toggleable & Scrollable) -->
+      <div id="bottomLyricsDrawer" class="bottom-lyrics-drawer rounded-xl bg-[#0f172a] border border-slate-800/90">
+        <div class="flex items-center justify-between px-3.5 py-2 border-b border-slate-800/80">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#ef233c]"></span>
+            <span class="text-xs font-bold text-white">Bottom Bar Live Lyrics</span>
+            <span id="drawerLyricsTrackLabel" class="text-[11px] text-slate-400 truncate max-w-[200px] sm:max-w-xs"></span>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="scrollToMainLyricsBtn" class="text-[11px] font-semibold text-rose-300 hover:text-white transition">
+              Scroll to Full Lyrics ↑
+            </button>
+            <button id="closeBottomLyricsBtn" class="text-xs text-slate-400 hover:text-white px-1.5 py-0.5 rounded transition" title="Hide lyrics drawer">
+              ✕
+            </button>
           </div>
         </div>
-        <div class="min-w-0">
-          <div id="barTitle" class="text-sm font-bold text-white truncate">No song playing</div>
-          <div id="barArtist" class="text-xs text-slate-400 truncate">MSMI MUSIC</div>
-        </div>
-        <button id="barLikeBtn" class="ml-1 text-slate-400 hover:text-[#ef233c] transition p-1" title="Like song">♡</button>
+        <div id="bottomDrawerScrollBox" class="h-36 overflow-y-auto px-3.5 py-2.5 space-y-1.5 scroll-smooth"></div>
       </div>
 
-      <!-- Transport Controls & Seek Bar -->
-      <div class="flex flex-col items-center gap-1.5 w-full">
-        <div class="flex items-center gap-4">
-          <button id="prevBtn" class="text-slate-300 hover:text-white transition p-1" title="Previous">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M8.445 14.832A1 1 0 0010 14v-2.798l5.445 3.63A1 1 0 0017 14V6a1 1 0 00-1.555-.832L10 8.798V6a1 1 0 00-1.555-.832l-6 4a1 1 0 000 1.664l6 4z" />
-            </svg>
-          </button>
-
-          <button id="mainPlayBtn" class="w-10 h-10 rounded-full bg-[#ef233c] hover:bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-950/70 transition" title="Play / Pause">
-            <svg id="mainPlaySvg" class="w-5 h-5 translate-x-0.5" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
-            </svg>
-          </button>
-
-          <button id="nextBtn" class="text-slate-300 hover:text-white transition p-1" title="Next">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M4.555 5.168A1 1 0 003 6v8a1 1 0 001.555.832L10 11.202V14a1 1 0 001.555.832l6-4a1 1 0 000-1.664l-6-4A1 1 0 0010 6v2.798l-5.445-3.63z" />
-            </svg>
-          </button>
+      <!-- Main Bottom Transport Row -->
+      <div class="grid grid-cols-1 md:grid-cols-[1fr_1.45fr_1fr] items-center gap-3">
+        <!-- Track Info + Spinning Vinyl Thumb + Live Inline Lyric Line -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="relative w-12 h-12 shrink-0">
+            <img id="barCover" src="" alt="Track Cover" class="w-12 h-12 rounded-lg object-cover border border-white/10" />
+            <div id="barVinylBadge" class="w-5 h-5 rounded-full bg-[#070b14] border border-[#ef233c] flex items-center justify-center absolute -bottom-1 -right-1 vinyl-spin vinyl-paused">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+            </div>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div id="barTitle" class="text-sm font-bold text-white truncate">No song playing</div>
+            <div id="barArtist" class="text-xs text-slate-400 truncate">MSMI MUSIC</div>
+            <button id="barLiveLyricTicker" type="button" class="mt-0.5 w-full text-left text-[11px] font-medium text-rose-300 hover:text-white truncate transition cursor-pointer" title="Click to toggle lyrics drawer or scroll to lyrics">
+              ♪ Live lyrics ready — tap to expand or scroll
+            </button>
+          </div>
+          <button id="barLikeBtn" class="ml-1 text-slate-400 hover:text-[#ef233c] transition p-1" title="Like song">♡</button>
         </div>
 
-        <div class="w-full flex items-center gap-2 text-[11px] text-slate-400 font-mono">
-          <span id="currentTimeLabel">0:00</span>
-          <input id="seekSlider" type="range" min="0" max="100" step="0.2" value="0" class="studio-slider flex-1" />
-          <span id="totalTimeLabel">0:00</span>
-        </div>
-      </div>
+        <!-- Transport Controls & Seek Bar -->
+        <div class="flex flex-col items-center gap-1.5 w-full">
+          <div class="flex items-center gap-4">
+            <button id="prevBtn" class="text-slate-300 hover:text-white transition p-1" title="Previous">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M8.445 14.832A1 1 0 0010 14v-2.798l5.445 3.63A1 1 0 0017 14V6a1 1 0 00-1.555-.832L10 8.798V6a1 1 0 00-1.555-.832l-6 4a1 1 0 000 1.664l6 4z" />
+              </svg>
+            </button>
 
-      <!-- Mute Toggle & Volume Control -->
-      <div class="hidden md:flex items-center justify-end gap-2.5">
-        <button id="muteToggleBtn" class="text-slate-300 hover:text-white transition p-1 rounded-lg hover:bg-slate-800/70" title="Mute / Unmute">
-          <svg id="volumeIconSvg" class="w-4 h-4 text-[#ef233c]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z" />
-          </svg>
-        </button>
-        <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="0.85" class="studio-slider w-28" />
-        <span id="volumePercentLabel" class="text-[11px] font-mono text-slate-400 w-9 text-right">85%</span>
+            <button id="mainPlayBtn" class="w-10 h-10 rounded-full bg-[#ef233c] hover:bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-950/70 transition" title="Play / Pause">
+              <svg id="mainPlaySvg" class="w-5 h-5 translate-x-0.5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+              </svg>
+            </button>
+
+            <button id="nextBtn" class="text-slate-300 hover:text-white transition p-1" title="Next">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M4.555 5.168A1 1 0 003 6v8a1 1 0 001.555.832L10 11.202V14a1 1 0 001.555.832l6-4a1 1 0 000-1.664l-6-4A1 1 0 0010 6v2.798l-5.445-3.63z" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="w-full flex items-center gap-2 text-[11px] text-slate-400 font-mono">
+            <span id="currentTimeLabel">0:00</span>
+            <input id="seekSlider" type="range" min="0" max="100" step="0.2" value="0" class="studio-slider flex-1" />
+            <span id="totalTimeLabel">0:00</span>
+          </div>
+        </div>
+
+        <!-- Lyrics Toggle, Mute Toggle & Volume Control -->
+        <div class="flex items-center justify-between md:justify-end gap-2.5">
+          <button id="toggleBottomLyricsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-[11px] font-semibold text-rose-200 flex items-center gap-1.5 transition" title="Show / Hide lyrics in bottom player">
+            <svg class="w-3.5 h-3.5 text-[#ef233c]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+            </svg>
+            <span>Lyrics</span>
+          </button>
+
+          <button id="muteToggleBtn" type="button" class="text-slate-300 hover:text-white transition p-1 rounded-lg hover:bg-slate-800/70" title="Mute / Unmute">
+            <svg id="volumeIconSvg" class="w-4 h-4 text-[#ef233c]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z" />
+            </svg>
+          </button>
+          <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="0.85" class="studio-slider w-24 sm:w-28" />
+          <span id="volumePercentLabel" class="text-[11px] font-mono text-slate-400 w-9 text-right">85%</span>
+        </div>
       </div>
     </div>
   </footer>
@@ -449,16 +499,17 @@
   <script>
     /**
      * MSMI MUSIC STUDIO APPLICATION
-     * - Guaranteed audible sound engine: uses HTML5 Audio for local/streamed tracks AND includes a real-time
-     *   Web Audio API harmonic synth/arpeggio fallback engine so sound always plays even if an external URL is
-     *   blocked, unreachable, or has CORS restrictions.
-     * - Does NOT dump all songs at once on Home: displays "Recently Played" (persisted in localStorage) and
-     *   "Random Picks For You" (shuffled/randomized on load and refresh), plus instant Spotify-style search.
-     * - Syncs lyrics live with playback time (Tamil / Tanglish / English lines + LRCLIB lookup) and fetches
-     *   online album artwork with clean SVG fallback.
+     * - Strictly uses real <audio> playback (local uploaded files via URL.createObjectURL, cached offline
+     *   audio blobs in IndexedDB, or streaming URLs from Internet Archive `msmimusic_202612`).
+     * - Never plays Web Audio oscillator/synth tones. If an audio stream cannot play or decode, displays
+     *   a clear message ("Stream Unavailable — Try another song or Add MP3").
+     * - Displays live synced lyrics both inside the bottom player bar (inline ticker + expandable drawer)
+     *   and in the auto-scrolling lyrics panel with smooth scroll support.
      */
 
     const ARCHIVE_IDENTIFIER = "msmimusic_202612";
+    const IDB_DB_NAME = "MSMI_MUSIC_OFFLINE_DB";
+    const IDB_STORE_NAME = "audio_blobs";
 
     function makeAlbumCoverDataUrl(title, subtitle, bgStart, bgEnd) {
       const safeTitle = String(title).slice(0, 22).replace(/[<>&"]/g, "");
@@ -484,11 +535,11 @@
 
     const DEFAULT_LYRICS = [
       { time: 0, text: "உயிரின் ஓசை ஒலிக்கிறது • Uyirin Osai Olikkiradhu" },
-      { time: 4, text: "இசையின் அலைகளில் பயணம் • Isaiyin Alaigalil Payanam" },
-      { time: 8, text: "MSMI MUSIC Studio Live Rhythm & Soul" },
-      { time: 12, text: "இரவில் மின்னும் நட்சத்திரம் போல • Iravil Minnum Natchathiram Pola" },
-      { time: 16, text: "ஒவ்வொரு துடிப்பும் புது வண்ணம் • Ovvoru Thudippum Pudhu Vannam" },
-      { time: 20, text: "இசை தொடரும் • Isai Thodarum — MSMI MUSIC" }
+      { time: 5, text: "இசையின் அலைகளில் பயணம் • Isaiyin Alaigalil Payanam" },
+      { time: 11, text: "MSMI MUSIC Studio Live Rhythm & Soul" },
+      { time: 17, text: "இரவில் மின்னும் நட்சத்திரம் போல • Iravil Minnum Natchathiram Pola" },
+      { time: 23, text: "ஒவ்வொரு துடிப்பும் புது வண்ணம் • Ovvoru Thudippum Pudhu Vannam" },
+      { time: 29, text: "இசை தொடரும் • Isai Thodarum — MSMI MUSIC" }
     ];
 
     const CATALOG_TRACKS = [
@@ -498,18 +549,16 @@
         artist: "MSMI MUSIC",
         album: "MSMI MUSIC",
         searchQuery: "Kannamma Tamil song",
-        durationSec: 28,
-        notes: [261.63, 329.63, 392.0, 523.25],
         cover: makeAlbumCoverDataUrl("Kannamma Raagam", "MSMI MUSIC", "#ef233c", "#1d2d50"),
         src: "",
         source: "MSMI STUDIO",
         lyrics: [
           { time: 0, text: "கண்ணம்மா காதல் ராகம் • Kannamma Kadhal Raagam" },
-          { time: 4, text: "நெஞ்சில் பூக்கும் வண்ண மேகம் • Nenjil Pookkum Vanna Megam" },
-          { time: 9, text: "தென்றல் காற்று பாடும் கீதம் • Thendral Kaatru Paadum Geetham" },
-          { time: 14, text: "MSMI MUSIC — Tamil Melody Session" },
-          { time: 19, text: "உன் புன்னகையில் உலகம் மாறும் • Un Punnagaiyil Ulagam Maarum" },
-          { time: 24, text: "இசை நதி ஓடும் • Isai Nadhi Odum" }
+          { time: 5, text: "நெஞ்சில் பூக்கும் வண்ண மேகம் • Nenjil Pookkum Vanna Megam" },
+          { time: 11, text: "தென்றல் காற்று பாடும் கீதம் • Thendral Kaatru Paadum Geetham" },
+          { time: 17, text: "MSMI MUSIC — Tamil Melody Session" },
+          { time: 23, text: "உன் புன்னகையில் உலகம் மாறும் • Un Punnagaiyil Ulagam Maarum" },
+          { time: 29, text: "இசை நதி ஓடும் • Isai Nadhi Odum" }
         ]
       },
       {
@@ -518,17 +567,15 @@
         artist: "MSMI MUSIC",
         album: "MSMI MUSIC",
         searchQuery: "Chennai Kuthu Tamil",
-        durationSec: 26,
-        notes: [293.66, 369.99, 440.0, 587.33],
         cover: makeAlbumCoverDataUrl("Chennai Kuthu", "MSMI MUSIC", "#d90429", "#0f172a"),
         src: "",
         source: "MSMI STUDIO",
         lyrics: [
           { time: 0, text: "சென்னை வீதி தாளம் அதிரும் • Chennai Veedhi Thaalam Adhirum" },
-          { time: 4, text: "வேகமாக துடிக்கும் இதயம் • Vegamaaga Thudikkum Idhayam" },
-          { time: 9, text: "MSMI MUSIC Bass & Percussions" },
-          { time: 15, text: "ஆட்டம் பாட்டம் கொண்டாட்டம் • Aattam Paattam Kondaattam" },
-          { time: 21, text: "நிறுத்தாமல் ஓடும் இசை • Niruthaamal Odum Isai" }
+          { time: 5, text: "வேகமாக துடிக்கும் இதயம் • Vegamaaga Thudikkum Idhayam" },
+          { time: 11, text: "MSMI MUSIC Bass & Percussions" },
+          { time: 17, text: "ஆட்டம் பாட்டம் கொண்டாட்டம் • Aattam Paattam Kondaattam" },
+          { time: 23, text: "நிறுத்தாமல் ஓடும் இசை • Niruthaamal Odum Isai" }
         ]
       },
       {
@@ -537,17 +584,15 @@
         artist: "MSMI MUSIC",
         album: "MSMI MUSIC",
         searchQuery: "Mazhai Tamil melody",
-        durationSec: 30,
-        notes: [329.63, 392.0, 493.88, 659.25],
         cover: makeAlbumCoverDataUrl("Mazhai Ninaivugal", "MSMI MUSIC", "#2563eb", "#090d16"),
         src: "",
         source: "MSMI STUDIO",
         lyrics: [
           { time: 0, text: "மழைத் துளி விழுந்த கணத்தில் • Mazhai Thuli Vizhundha Kanathil" },
-          { time: 5, text: "பசுமையான நினைவுகள் மலரும் • Pasumaiyaana Ninaivugal Malarum" },
-          { time: 11, text: "MSMI MUSIC — Rain & Piano Mood" },
-          { time: 17, text: "குளிர்ந்த காற்றின் மெல்லிசை • Kulirndha Kaatrin Mellisai" },
-          { time: 23, text: "இதயத்தின் ஓரத்தில் பாட்டு • Idhayathin Orathil Paattu" }
+          { time: 6, text: "பசுமையான நினைவுகள் மலரும் • Pasumaiyaana Ninaivugal Malarum" },
+          { time: 12, text: "MSMI MUSIC — Rain & Piano Mood" },
+          { time: 18, text: "குளிர்ந்த காற்றின் மெல்லிசை • Kulirndha Kaatrin Mellisai" },
+          { time: 24, text: "இதயத்தின் ஓரத்தில் பாட்டு • Idhayathin Orathil Paattu" }
         ]
       },
       {
@@ -556,17 +601,15 @@
         artist: "MSMI MUSIC",
         album: "MSMI MUSIC",
         searchQuery: "Vaanam Tamil song",
-        durationSec: 28,
-        notes: [349.23, 440.0, 523.25, 698.46],
         cover: makeAlbumCoverDataUrl("Vaanam Payanam", "MSMI MUSIC", "#be123c", "#1e1b4b"),
         src: "",
         source: "MSMI STUDIO",
         lyrics: [
           { time: 0, text: "வானம் தொடும் பயணம் இது • Vaanam Thodum Payanam Idhu" },
-          { time: 5, text: "இலக்கை நோக்கி நகரும் கால் • Ilakkai Nokki Nagarum Kaal" },
-          { time: 11, text: "MSMI MUSIC — Anthem & Synth" },
-          { time: 17, text: "வெற்றி முழக்கம் கேட்கிறது • Vetri Muzhakkam Ketkiradhu" },
-          { time: 23, text: "முன்னேறுவோம் • Munneruvom" }
+          { time: 6, text: "இலக்கை நோக்கி நகரும் கால் • Ilakkai Nokki Nagarum Kaal" },
+          { time: 12, text: "MSMI MUSIC — Anthem & Synth" },
+          { time: 18, text: "வெற்றி முழக்கம் கேட்கிறது • Vetri Muzhakkam Ketkiradhu" },
+          { time: 24, text: "முன்னேறுவோம் • Munneruvom" }
         ]
       },
       {
@@ -575,17 +618,15 @@
         artist: "MSMI MUSIC",
         album: "MSMI MUSIC",
         searchQuery: "Nila Tamil song",
-        durationSec: 30,
-        notes: [392.0, 493.88, 587.33, 783.99],
         cover: makeAlbumCoverDataUrl("Nila Thalattu", "MSMI MUSIC", "#4f46e5", "#0f172a"),
         src: "",
         source: "MSMI STUDIO",
         lyrics: [
           { time: 0, text: "நிலா வெளிச்சம் பரவும் நேரம் • Nila Velicham Paravum Neram" },
-          { time: 5, text: "அமைதியான இரவின் தாலாட்டு • Amaidhiyaana Iravin Thaalaattu" },
-          { time: 11, text: "MSMI MUSIC — Late Night Chill" },
-          { time: 17, text: "கனவுகள் உயிர் பெறும் • Kanavugal Uyir Perum" },
-          { time: 23, text: "இனிமையான முடிவு • Inimaiyaana Mudivu" }
+          { time: 6, text: "அமைதியான இரவின் தாலாட்டு • Amaidhiyaana Iravin Thaalaattu" },
+          { time: 12, text: "MSMI MUSIC — Late Night Chill" },
+          { time: 18, text: "கனவுகள் உயிர் பெறும் • Kanavugal Uyir Perum" },
+          { time: 24, text: "இனிமையான முடிவு • Inimaiyaana Mudivu" }
         ]
       },
       {
@@ -594,17 +635,15 @@
         artist: "MSMI MUSIC",
         album: "MSMI MUSIC",
         searchQuery: "Retro Tamil song",
-        durationSec: 28,
-        notes: [440.0, 554.37, 659.25, 880.0],
         cover: makeAlbumCoverDataUrl("Madras Retro", "MSMI MUSIC", "#e11d48", "#111827"),
         src: "",
         source: "MSMI STUDIO",
         lyrics: [
           { time: 0, text: "பழைய இசை தட்டு சுழலுகிறது • Pazhaya Isai Thattu Suzhalugiradhu" },
-          { time: 5, text: "காலத்தை வென்ற கானம் • Kaalathai Vendra Gaanam" },
-          { time: 11, text: "MSMI MUSIC — Classic Vinyl Edition" },
-          { time: 17, text: "ஒவ்வொரு வரியிலும் உயிர் • Ovvoru Variyilum Uyir" },
-          { time: 23, text: "MSMI MUSIC Forever" }
+          { time: 6, text: "காலத்தை வென்ற கானம் • Kaalathai Vendra Gaanam" },
+          { time: 12, text: "MSMI MUSIC — Classic Vinyl Edition" },
+          { time: 18, text: "ஒவ்வொரு வரியிலும் உயிர் • Ovvoru Variyilum Uyir" },
+          { time: 24, text: "MSMI MUSIC Forever" }
         ]
       },
       {
@@ -613,17 +652,15 @@
         artist: "MSMI MUSIC",
         album: "MSMI MUSIC",
         searchQuery: "Kaveri Tamil melody",
-        durationSec: 26,
-        notes: [246.94, 311.13, 369.99, 493.88],
         cover: makeAlbumCoverDataUrl("Kaveri Kaatru", "MSMI MUSIC", "#0ea5e9", "#0f172a"),
         src: "",
         source: "MSMI STUDIO",
         lyrics: [
           { time: 0, text: "காவிரி கரை காற்று வீசும் • Kaveri Karai Kaatru Veesum" },
           { time: 5, text: "பசுமை வயல் ஆடும் • Pasumai Vayal Aadum" },
-          { time: 10, text: "MSMI MUSIC — Acoustic Harmony" },
-          { time: 16, text: "இனிமை பொங்கும் மாலை • Inimai Pongum Maalai" },
-          { time: 21, text: "பாடல் தொடரும் • Paadal Thodarum" }
+          { time: 11, text: "MSMI MUSIC — Acoustic Harmony" },
+          { time: 17, text: "இனிமை பொங்கும் மாலை • Inimai Pongum Maalai" },
+          { time: 23, text: "பாடல் தொடரும் • Paadal Thodarum" }
         ]
       },
       {
@@ -632,17 +669,15 @@
         artist: "MSMI MUSIC",
         album: "MSMI MUSIC",
         searchQuery: "Tamil rhythm beat",
-        durationSec: 26,
-        notes: [277.18, 349.23, 415.3, 554.37],
         cover: makeAlbumCoverDataUrl("Thamirabarani Beat", "MSMI MUSIC", "#f43f5e", "#1e1b4b"),
         src: "",
         source: "MSMI STUDIO",
         lyrics: [
           { time: 0, text: "தாமிரபரணி ஓசை போல • Thaamirabarani Osai Pola" },
           { time: 5, text: "வேகமான தாளம் • Vegamaana Thaalam" },
-          { time: 10, text: "MSMI MUSIC — Club & Studio" },
-          { time: 16, text: "உற்சாகம் பொங்கும் • Utsaaham Pongum" },
-          { time: 21, text: "MSMI MUSIC Live" }
+          { time: 11, text: "MSMI MUSIC — Club & Studio" },
+          { time: 17, text: "உற்சாகம் பொங்கும் • Utsaaham Pongum" },
+          { time: 23, text: "MSMI MUSIC Live" }
         ]
       }
     ];
@@ -690,6 +725,7 @@
       localIds: new Set(),
       activeLyrics: CATALOG_TRACKS[0].lyrics,
       activeLyricIdx: -1,
+      bottomLyricsOpen: false,
       volume: 0.85,
       isMuted: false,
       previousVolumeBeforeMute: 0.85
@@ -701,9 +737,52 @@
       new Set(state.recentlyPlayedIds)
     ).map((t) => t.id);
 
-    // Dual Playback Engine: HTML5 <audio> (for real MP3/local files) + Web Audio Synth Engine (guaranteed sound fallback)
+    // IndexedDB Helper for Offline Audio Blobs
+    function openAudioCacheDB() {
+      return new Promise((resolve) => {
+        if (!("indexedDB" in window)) return resolve(null);
+        try {
+          const req = indexedDB.open(IDB_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
+              db.createObjectStore(IDB_STORE_NAME, { keyPath: "id" });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function getOfflineBlobUrl(trackId) {
+      const db = await openAudioCacheDB();
+      if (!db) return "";
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE_NAME, "readonly");
+          const store = tx.objectStore(IDB_STORE_NAME);
+          const req = store.get(trackId);
+          req.onsuccess = () => {
+            const record = req.result;
+            if (record && record.blob instanceof Blob) {
+              resolve(URL.createObjectURL(record.blob));
+            } else {
+              resolve("");
+            }
+          };
+          req.onerror = () => resolve("");
+        } catch (_) {
+          resolve("");
+        }
+      });
+    }
+
+    // Real <audio> Element Only — Zero Synth/Oscillator Tone Fallback
     const audio = new Audio();
-    audio.preload = "auto";
+    audio.preload = "metadata";
     audio.volume = state.volume;
 
     let audioCtx = null;
@@ -711,11 +790,6 @@
     let bassFilter = null;
     let trebleFilter = null;
     let mediaSourceNode = null;
-    let usingSynthEngine = false;
-    let synthElapsedSec = 0;
-    let synthDurationSec = 28;
-    let synthTickerId = null;
-    let synthStepCounter = 0;
 
     function ensureAudioContext() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -748,7 +822,18 @@
       return audioCtx;
     }
 
-    function connectHtmlAudioToDSP() {
+    function connectHtmlAudioToDSP(track) {
+      // Only attach MediaElementAudioSourceNode for same-origin/blob/local files so cross-origin streams never mute
+      const isSafeSameOriginOrBlob =
+        !track?.src ||
+        track.src.startsWith("blob:") ||
+        track.src.startsWith(window.location.origin);
+
+      if (!isSafeSameOriginOrBlob) {
+        document.getElementById("dspStatusText").textContent = "NATIVE AUDIO";
+        return;
+      }
+
       const ctx = ensureAudioContext();
       if (!ctx || mediaSourceNode) return;
       try {
@@ -756,77 +841,23 @@
         mediaSourceNode.connect(bassFilter);
         document.getElementById("dspStatusText").textContent = "HI-FI DSP";
       } catch (_) {
-        // Fallback if cross-origin media element source cannot be tapped
+        document.getElementById("dspStatusText").textContent = "NATIVE AUDIO";
       }
     }
 
-    function playSynthPulse(notes) {
-      const ctx = ensureAudioContext();
-      if (!ctx || !masterGain || state.isMuted || state.volume <= 0.001) return;
-
-      const now = ctx.currentTime;
-      const list = Array.isArray(notes) && notes.length ? notes : [261.63, 329.63, 392.0, 523.25];
-      const freq = list[synthStepCounter % list.length];
-      synthStepCounter++;
-
-      // Warm melodic tone + subtle fifth harmonic
-      const oscMain = ctx.createOscillator();
-      const oscHarmonic = ctx.createOscillator();
-      const noteGain = ctx.createGain();
-
-      oscMain.type = "triangle";
-      oscMain.frequency.setValueAtTime(freq, now);
-
-      oscHarmonic.type = "sine";
-      oscHarmonic.frequency.setValueAtTime(freq * 1.5, now);
-
-      const harmGain = ctx.createGain();
-      harmGain.gain.setValueAtTime(0.18, now);
-
-      noteGain.gain.setValueAtTime(0.001, now);
-      noteGain.gain.exponentialRampToValueAtTime(0.22, now + 0.04);
-      noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-
-      oscMain.connect(noteGain);
-      oscHarmonic.connect(harmGain);
-      harmGain.connect(noteGain);
-      noteGain.connect(bassFilter);
-
-      oscMain.start(now);
-      oscHarmonic.start(now);
-      oscMain.stop(now + 0.45);
-      oscHarmonic.stop(now + 0.45);
-    }
-
-    function stopSynthEngine() {
-      if (synthTickerId) {
-        clearInterval(synthTickerId);
-        synthTickerId = null;
+    function setPlaybackError(message) {
+      const errEl = document.getElementById("playbackErrorBanner");
+      if (message) {
+        errEl.textContent = message;
+        errEl.classList.remove("hidden");
+        document.getElementById("audioEngineBadge").textContent = "STREAM UNAVAILABLE";
+      } else {
+        errEl.textContent = "";
+        errEl.classList.add("hidden");
       }
     }
 
-    function startSynthEngine(track) {
-      stopSynthEngine();
-      usingSynthEngine = true;
-      synthDurationSec = track.durationSec || 28;
-      ensureAudioContext();
-      document.getElementById("audioEngineBadge").textContent = "SYNTH LIVE";
-
-      playSynthPulse(track.notes);
-      synthTickerId = setInterval(() => {
-        if (!state.isPlaying) return;
-        synthElapsedSec += 0.45;
-        if (synthElapsedSec >= synthDurationSec) {
-          synthElapsedSec = 0;
-          playNextTrack();
-          return;
-        }
-        playSynthPulse(track.notes);
-        updateProgressUI(synthElapsedSec, synthDurationSec);
-      }, 450);
-    }
-
-    function applyVolumeToEngines() {
+    function applyVolumeToAudio() {
       const effectiveVol = state.isMuted ? 0 : state.volume;
       audio.volume = effectiveVol;
       if (masterGain && audioCtx) {
@@ -852,7 +883,7 @@
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => {
         el.classList.add("hidden");
-      }, 2800);
+      }, 3000);
     }
 
     function formatTime(sec) {
@@ -863,11 +894,11 @@
     }
 
     function updateProgressUI(currentSec, totalSec) {
-      const safeTotal = Number.isFinite(totalSec) && totalSec > 0 ? totalSec : 28;
-      const pct = Math.min(100, Math.max(0, (currentSec / safeTotal) * 100));
+      const hasDuration = Number.isFinite(totalSec) && totalSec > 0;
+      const pct = hasDuration ? Math.min(100, Math.max(0, (currentSec / totalSec) * 100)) : 0;
       document.getElementById("seekSlider").value = String(pct);
       document.getElementById("currentTimeLabel").textContent = formatTime(currentSec);
-      document.getElementById("totalTimeLabel").textContent = formatTime(safeTotal);
+      document.getElementById("totalTimeLabel").textContent = hasDuration ? formatTime(totalSec) : "0:00";
       syncLyricsToTime(currentSec);
     }
 
@@ -907,6 +938,7 @@
       document.getElementById("featuredTitle").textContent = track.title;
       document.getElementById("featuredArtist").textContent = `${track.artist} • Album: MSMI MUSIC`;
       document.getElementById("featuredSourceBadge").textContent = track.source || "MSMI STUDIO";
+      document.getElementById("drawerLyricsTrackLabel").textContent = `${track.title} • MSMI MUSIC`;
 
       const isCurrentPlaying = state.isPlaying && track.id === state.currentTrackId;
       document.getElementById("featuredPlayIcon").textContent = isCurrentPlaying ? "⏸" : "▶";
@@ -1029,7 +1061,6 @@
           ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"
           : "flex flex-col gap-2.5";
 
-      // Show filtered / search results whenever search is active or nav is not Home
       if (q || state.activeNav !== "home") {
         curatedWrapper.classList.add("hidden");
         filteredSection.classList.remove("hidden");
@@ -1066,7 +1097,6 @@
         return;
       }
 
-      // Default Home view: ONLY Recently Played + Random Picks For You (no full all-songs dump)
       curatedWrapper.classList.remove("hidden");
       filteredSection.classList.add("hidden");
 
@@ -1155,8 +1185,12 @@
     function renderLyricsLines(lines) {
       state.activeLyrics = lines && lines.length ? lines : DEFAULT_LYRICS;
       state.activeLyricIdx = -1;
-      const box = document.getElementById("lyricsScrollBox");
-      box.innerHTML = state.activeLyrics
+
+      const mainBox = document.getElementById("lyricsScrollBox");
+      const drawerBox = document.getElementById("bottomDrawerScrollBox");
+      const tickerBtn = document.getElementById("barLiveLyricTicker");
+
+      const html = state.activeLyrics
         .map(
           (line, i) => `
             <div data-lyric-idx="${i}" data-lyric-time="${line.time}" class="lyric-line text-xs sm:text-sm text-slate-400 hover:text-slate-200 cursor-pointer py-1 px-2 rounded-lg">
@@ -1166,16 +1200,22 @@
         )
         .join("");
 
-      box.querySelectorAll(".lyric-line").forEach((el) => {
-        el.addEventListener("click", () => {
-          const t = Number(el.getAttribute("data-lyric-time"));
-          if (!Number.isFinite(t)) return;
-          if (usingSynthEngine) {
-            synthElapsedSec = Math.min(t, synthDurationSec);
-            updateProgressUI(synthElapsedSec, synthDurationSec);
-          } else if (audio.duration) {
-            audio.currentTime = Math.min(t, audio.duration);
-          }
+      mainBox.innerHTML = html;
+      drawerBox.innerHTML = html;
+      tickerBtn.textContent = `♪ ${state.activeLyrics[0]?.text || "Live lyrics ready"}`;
+
+      [mainBox, drawerBox].forEach((container) => {
+        container.querySelectorAll(".lyric-line").forEach((el) => {
+          el.addEventListener("click", () => {
+            const t = Number(el.getAttribute("data-lyric-time"));
+            if (!Number.isFinite(t)) return;
+            if (audio.duration && Number.isFinite(audio.duration)) {
+              audio.currentTime = Math.min(t, audio.duration);
+              syncLyricsToTime(audio.currentTime);
+            } else {
+              syncLyricsToTime(t);
+            }
+          });
         });
       });
     }
@@ -1187,19 +1227,46 @@
         if (currentTime >= state.activeLyrics[i].time) idx = i;
         else break;
       }
+
+      const activeLineText = state.activeLyrics[idx]?.text || "";
+      document.getElementById("barLiveLyricTicker").textContent = `♪ ${activeLineText}`;
+
       if (idx === state.activeLyricIdx) return;
       state.activeLyricIdx = idx;
 
-      const box = document.getElementById("lyricsScrollBox");
-      const allLines = box.querySelectorAll(".lyric-line");
-      allLines.forEach((lineEl, i) => {
-        lineEl.classList.toggle("active-lyric", i === idx);
-        lineEl.classList.toggle("text-slate-400", i !== idx);
-      });
+      [document.getElementById("lyricsScrollBox"), document.getElementById("bottomDrawerScrollBox")].forEach(
+        (box) => {
+          if (!box) return;
+          const allLines = box.querySelectorAll(".lyric-line");
+          allLines.forEach((lineEl, i) => {
+            lineEl.classList.toggle("active-lyric", i === idx);
+            lineEl.classList.toggle("text-slate-400", i !== idx);
+          });
+          const activeEl = allLines[idx];
+          if (activeEl) {
+            activeEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+      );
+    }
 
-      const activeEl = allLines[idx];
-      if (activeEl) {
-        activeEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    function setBottomLyricsDrawer(open) {
+      state.bottomLyricsOpen = Boolean(open);
+      const drawer = document.getElementById("bottomLyricsDrawer");
+      const btn = document.getElementById("toggleBottomLyricsBtn");
+      drawer.classList.toggle("open", state.bottomLyricsOpen);
+      btn.classList.toggle("border-[#ef233c]", state.bottomLyricsOpen);
+      btn.classList.toggle("text-white", state.bottomLyricsOpen);
+
+      if (state.bottomLyricsOpen) {
+        syncLyricsToTime(audio.currentTime || 0);
+      }
+    }
+
+    function scrollToMainLyricsPanel() {
+      const panel = document.getElementById("mainLyricsSection");
+      if (panel) {
+        panel.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     }
 
@@ -1250,37 +1317,60 @@
       } catch (_) {}
     }
 
-    function startPlaybackForTrack(track) {
+    async function resolvePlayableAudioSource(track) {
+      if (track.src) return track.src;
+      const offlineUrl = await getOfflineBlobUrl(track.id);
+      if (offlineUrl) {
+        track.src = offlineUrl;
+        return offlineUrl;
+      }
+      return "";
+    }
+
+    async function startPlaybackForTrack(track) {
       if (!track) return;
-      stopSynthEngine();
-      usingSynthEngine = false;
-      synthElapsedSec = 0;
 
       state.currentTrackId = track.id;
-      state.isPlaying = true;
       recordRecentlyPlayed(track.id);
+      setPlaybackError("");
+      renderLyricsLines(track.lyrics || DEFAULT_LYRICS);
+      document.getElementById("lyricsStatusBadge").textContent = "Synced with playback";
+
+      const playableSrc = await resolvePlayableAudioSource(track);
+      if (!playableSrc) {
+        state.isPlaying = false;
+        audio.pause();
+        renderFeaturedCard();
+        renderSections();
+        renderQueue();
+        const msg = "Stream Unavailable — Try another song or Add MP3";
+        setPlaybackError(msg);
+        showToast(msg);
+        fetchOnlineArtworkAndLyrics(track);
+        return;
+      }
+
+      audio.src = playableSrc;
+      audio.currentTime = 0;
+      applyVolumeToAudio();
+      connectHtmlAudioToDSP(track);
+      document.getElementById("audioEngineBadge").textContent = "AUDIO STREAM";
+
+      try {
+        await audio.play();
+        state.isPlaying = true;
+        setPlaybackError("");
+      } catch (_) {
+        state.isPlaying = false;
+        const msg = "Stream Unavailable — Try another song or Add MP3";
+        setPlaybackError(msg);
+        showToast(msg);
+      }
 
       renderFeaturedCard();
       renderSections();
       renderQueue();
-      renderLyricsLines(track.lyrics || DEFAULT_LYRICS);
-      document.getElementById("lyricsStatusBadge").textContent = "Synced with playback";
-
-      ensureAudioContext();
-      applyVolumeToEngines();
       fetchOnlineArtworkAndLyrics(track);
-
-      // Play real audio URL / local object URL if available; otherwise start guaranteed Web Audio synth engine
-      if (track.src) {
-        audio.src = track.src;
-        connectHtmlAudioToDSP();
-        document.getElementById("audioEngineBadge").textContent = "AUDIO STREAM";
-        audio.play().catch(() => {
-          startSynthEngine(track);
-        });
-      } else {
-        startSynthEngine(track);
-      }
     }
 
     function playTrackById(trackId) {
@@ -1288,36 +1378,48 @@
       startPlaybackForTrack(track);
     }
 
-    function togglePlayPause() {
+    async function togglePlayPause() {
       const track = getCurrentTrack();
       if (!track) return;
 
-      ensureAudioContext();
-      applyVolumeToEngines();
-
       if (state.isPlaying) {
+        audio.pause();
         state.isPlaying = false;
-        stopSynthEngine();
-        if (!usingSynthEngine) audio.pause();
         renderFeaturedCard();
         renderSections();
         return;
       }
 
-      state.isPlaying = true;
-      recordRecentlyPlayed(track.id);
+      const playableSrc = await resolvePlayableAudioSource(track);
+      if (!playableSrc) {
+        state.isPlaying = false;
+        const msg = "Stream Unavailable — Try another song or Add MP3";
+        setPlaybackError(msg);
+        showToast(msg);
+        renderFeaturedCard();
+        renderSections();
+        return;
+      }
+
+      if (audio.src !== playableSrc) {
+        audio.src = playableSrc;
+      }
+      applyVolumeToAudio();
+      connectHtmlAudioToDSP(track);
+
+      try {
+        await audio.play();
+        state.isPlaying = true;
+        setPlaybackError("");
+      } catch (_) {
+        state.isPlaying = false;
+        const msg = "Stream Unavailable — Try another song or Add MP3";
+        setPlaybackError(msg);
+        showToast(msg);
+      }
+
       renderFeaturedCard();
       renderSections();
-
-      if (usingSynthEngine || !track.src) {
-        startSynthEngine(track);
-      } else {
-        if (!audio.src) audio.src = track.src;
-        connectHtmlAudioToDSP();
-        audio.play().catch(() => {
-          startSynthEngine(track);
-        });
-      }
     }
 
     function playNextTrack() {
@@ -1349,19 +1451,53 @@
       renderSections();
     }
 
+    function fetchArchiveMetadataWithJsonp(identifier) {
+      return new Promise((resolve, reject) => {
+        const cbName = `msmiArchiveCb_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+        const script = document.createElement("script");
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error("JSONP timeout"));
+        }, 8000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          delete window[cbName];
+        }
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+
+        script.src = `https://archive.org/metadata/${encodeURIComponent(identifier)}?callback=${cbName}`;
+        script.onerror = () => {
+          cleanup();
+          reject(new Error("JSONP load failed"));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
     async function syncInternetArchiveTracks(showFeedback = false) {
       const syncIcon = document.getElementById("syncIcon");
       syncIcon.classList.add("animate-spin");
       document.getElementById("liveSyncStatus").textContent = "SYNCING...";
 
       try {
-        const res = await fetch(`https://archive.org/metadata/${encodeURIComponent(ARCHIVE_IDENTIFIER)}`, {
-          cache: "no-store"
-        });
-        if (!res.ok) throw new Error("Archive response not OK");
-        const data = await res.json();
-        const files = Array.isArray(data.files) ? data.files : [];
+        let data = null;
+        try {
+          const res = await fetch(`https://archive.org/metadata/${encodeURIComponent(ARCHIVE_IDENTIFIER)}`, {
+            cache: "no-store"
+          });
+          if (!res.ok) throw new Error("Archive fetch not OK");
+          data = await res.json();
+        } catch (_) {
+          data = await fetchArchiveMetadataWithJsonp(ARCHIVE_IDENTIFIER);
+        }
 
+        const files = Array.isArray(data?.files) ? data.files : [];
         const audioFiles = files.filter((f) => /\.(mp3|wav|m4a|ogg|flac)$/i.test(f.name || ""));
         let addedCount = 0;
 
@@ -1377,8 +1513,6 @@
               artist: "MSMI MUSIC",
               album: "MSMI MUSIC",
               searchQuery: `${cleanTitle} Tamil song`,
-              durationSec: 30,
-              notes: [261.63, 329.63, 392.0, 493.88],
               cover: makeAlbumCoverDataUrl(cleanTitle || "MSMI Track", "MSMI MUSIC", "#ef233c", "#111827"),
               src: `https://archive.org/download/${ARCHIVE_IDENTIFIER}/${encodeURIComponent(file.name)}`,
               source: "ARCHIVE",
@@ -1403,7 +1537,7 @@
       } catch (_) {
         document.getElementById("liveSyncStatus").textContent = "LIVE • STUDIO";
         if (showFeedback) {
-          showToast("Archive unreachable; studio catalog & synth audio active");
+          showToast("Could not load Archive stream list; add local MP3s to play");
         }
       } finally {
         syncIcon.classList.remove("animate-spin");
@@ -1427,8 +1561,6 @@
           artist: "MSMI MUSIC",
           album: "MSMI MUSIC",
           searchQuery: `${cleanName} Tamil`,
-          durationSec: 30,
-          notes: [293.66, 369.99, 440.0, 587.33],
           cover: makeAlbumCoverDataUrl(cleanName || "Local Song", "LOCAL • MSMI MUSIC", "#10b981", "#0f172a"),
           src: objectUrl,
           source: "LOCAL FILE",
@@ -1450,30 +1582,48 @@
       }
     }
 
-    // HTML5 Audio Events
+    // Real HTML5 <audio> Events
     audio.addEventListener("timeupdate", () => {
-      if (usingSynthEngine || !audio.duration) return;
+      if (!audio.duration) return;
       updateProgressUI(audio.currentTime, audio.duration);
     });
 
+    audio.addEventListener("loadedmetadata", () => {
+      updateProgressUI(audio.currentTime || 0, audio.duration || 0);
+    });
+
+    audio.addEventListener("playing", () => {
+      state.isPlaying = true;
+      setPlaybackError("");
+      document.getElementById("audioEngineBadge").textContent = "PLAYING AUDIO";
+      renderFeaturedCard();
+      renderSections();
+    });
+
+    audio.addEventListener("pause", () => {
+      state.isPlaying = false;
+      renderFeaturedCard();
+      renderSections();
+    });
+
     audio.addEventListener("ended", () => {
-      if (!usingSynthEngine) playNextTrack();
+      playNextTrack();
     });
 
     audio.addEventListener("error", () => {
-      if (state.isPlaying && !usingSynthEngine) {
-        startSynthEngine(getCurrentTrack());
-      }
+      state.isPlaying = false;
+      const msg = "Stream Unavailable — Try another song or Add MP3";
+      setPlaybackError(msg);
+      renderFeaturedCard();
+      renderSections();
     });
 
     // Seek & Volume Controls
     document.getElementById("seekSlider").addEventListener("input", (e) => {
       const pct = Number(e.target.value);
-      if (usingSynthEngine) {
-        synthElapsedSec = (pct / 100) * synthDurationSec;
-        updateProgressUI(synthElapsedSec, synthDurationSec);
-      } else if (audio.duration) {
+      if (audio.duration && Number.isFinite(audio.duration)) {
         audio.currentTime = (pct / 100) * audio.duration;
+        updateProgressUI(audio.currentTime, audio.duration);
       }
     });
 
@@ -1486,12 +1636,10 @@
       if (val > 0) {
         state.previousVolumeBeforeMute = val;
       }
-      ensureAudioContext();
-      applyVolumeToEngines();
+      applyVolumeToAudio();
     });
 
     document.getElementById("muteToggleBtn").addEventListener("click", () => {
-      ensureAudioContext();
       if (!state.isMuted) {
         state.previousVolumeBeforeMute = state.volume > 0 ? state.volume : 0.85;
         state.isMuted = true;
@@ -1500,8 +1648,29 @@
         state.isMuted = false;
         state.volume = state.previousVolumeBeforeMute > 0 ? state.previousVolumeBeforeMute : 0.85;
       }
-      applyVolumeToEngines();
+      applyVolumeToAudio();
       showToast(state.isMuted ? "Sound muted" : `Volume ${Math.round(state.volume * 100)}%`);
+    });
+
+    // Bottom Player Bar Lyrics Controls
+    document.getElementById("toggleBottomLyricsBtn").addEventListener("click", () => {
+      setBottomLyricsDrawer(!state.bottomLyricsOpen);
+    });
+
+    document.getElementById("closeBottomLyricsBtn").addEventListener("click", () => {
+      setBottomLyricsDrawer(false);
+    });
+
+    document.getElementById("barLiveLyricTicker").addEventListener("click", () => {
+      setBottomLyricsDrawer(!state.bottomLyricsOpen);
+    });
+
+    document.getElementById("scrollToMainLyricsBtn").addEventListener("click", () => {
+      scrollToMainLyricsPanel();
+    });
+
+    document.getElementById("featuredLyricsScrollBtn").addEventListener("click", () => {
+      scrollToMainLyricsPanel();
     });
 
     // Transport Buttons
@@ -1654,7 +1823,7 @@
 
     // Initial Boot Sequence
     saveLiked();
-    applyVolumeToEngines();
+    applyVolumeToAudio();
     renderPopularArtists();
     renderFeaturedCard();
     renderLyricsLines(getCurrentTrack().lyrics);
