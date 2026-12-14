@@ -725,6 +725,99 @@
         { name: "Local Uploads", role: "Device Audio", badge: "LU" }
       ];
 
+      const STARTER_TRACKS = [
+        {
+          id: "msmi_starter_1",
+          title: "Kadal Raasa — MSMI Studio Cut",
+          artist: "MSMI MUSIC • Tamil Hits",
+          collection: "Tamil Hits",
+          source: "MSMI Studio",
+          cover: FALLBACK_COVER,
+          src: "https://archive.org/download/" + encodeURIComponent(ARCHIVE_IDENTIFIER) + "/01_Kadal_Raasa.mp3",
+          lyrics: [
+            { time: 0, text: "கடல் ராசா — MSMI MUSIC Studio Sync" },
+            { time: 4, text: "அலை ஓசை கேட்கும் நேரத்தில் இதயம் பாடும்" },
+            { time: 9, text: "Kadal Raasa Un Pugazh Paadum Kaalam Idho" },
+            { time: 14, text: "Tap any line to seek or add your local MP3s anytime" }
+          ]
+        },
+        {
+          id: "msmi_starter_2",
+          title: "Madras Kuthu Pulse",
+          artist: "MSMI MUSIC • Kuthu & Beat",
+          collection: "Kuthu & Beat",
+          source: "MSMI Studio",
+          cover: FALLBACK_COVER,
+          src: "https://archive.org/download/" + encodeURIComponent(ARCHIVE_IDENTIFIER) + "/02_Madras_Kuthu.mp3",
+          lyrics: [
+            { time: 0, text: "Madras Kuthu Pulse — High Energy Beat" },
+            { time: 4, text: "தாளம் தட்டும் சத்தம் கேளு — ஆட்டம் போடு" },
+            { time: 8, text: "Bassline rolling deep across MSMI MUSIC" },
+            { time: 13, text: "Live synced lyrics & Hi-Fi studio clarity" }
+          ]
+        },
+        {
+          id: "msmi_starter_3",
+          title: "Mazhai Thuli Acoustic Soul",
+          artist: "MSMI MUSIC • Acoustic Soul",
+          collection: "Acoustic Soul",
+          source: "MSMI Studio",
+          cover: FALLBACK_COVER,
+          src: "https://archive.org/download/" + encodeURIComponent(ARCHIVE_IDENTIFIER) + "/03_Mazhai_Thuli.mp3",
+          lyrics: [
+            { time: 0, text: "மழை துளி — Acoustic Soul Session" },
+            { time: 4, text: "சில்லென்ற காற்று வீசும் மாலை வேளை" },
+            { time: 9, text: "Soft guitar chords & warm vocal harmony" },
+            { time: 14, text: "MSMI MUSIC • Unplugged Collection" }
+          ]
+        },
+        {
+          id: "msmi_starter_4",
+          title: "Ponnai Poovai Retro Classic",
+          artist: "MSMI MUSIC • Retro Classics",
+          collection: "Retro Classics",
+          source: "MSMI Studio",
+          cover: FALLBACK_COVER,
+          src: "https://archive.org/download/" + encodeURIComponent(ARCHIVE_IDENTIFIER) + "/04_Ponnai_Poovai.mp3",
+          lyrics: [
+            { time: 0, text: "பொன்னை பூவை — Golden Retro Era" },
+            { time: 4, text: "பழைய நினைவுகள் நெஞ்சில் பூக்கும்" },
+            { time: 9, text: "Timeless melody remastered for MSMI MUSIC" },
+            { time: 14, text: "Synced Tamil & English line tracking" }
+          ]
+        },
+        {
+          id: "msmi_starter_5",
+          title: "Vaanam Thoorum Melody",
+          artist: "MSMI MUSIC • Tamil Hits",
+          collection: "Tamil Hits",
+          source: "MSMI Studio",
+          cover: FALLBACK_COVER,
+          src: "https://archive.org/download/" + encodeURIComponent(ARCHIVE_IDENTIFIER) + "/05_Vaanam_Thoorum.mp3",
+          lyrics: [
+            { time: 0, text: "வானம் தூறும் — Evergreen Melody" },
+            { time: 4, text: "மேகம் கலைந்து சூரியன் மின்னும் நேரம்" },
+            { time: 9, text: "Smooth vocals & crisp studio mastering" },
+            { time: 14, text: "MSMI MUSIC Archive & Studio" }
+          ]
+        },
+        {
+          id: "msmi_starter_6",
+          title: "Chennai Night Drive Synth",
+          artist: "MSMI MUSIC • MSMI Studio",
+          collection: "MSMI Studio",
+          source: "MSMI Studio",
+          cover: FALLBACK_COVER,
+          src: "https://archive.org/download/" + encodeURIComponent(ARCHIVE_IDENTIFIER) + "/06_Chennai_Night_Drive.mp3",
+          lyrics: [
+            { time: 0, text: "Chennai Night Drive — MSMI Studio" },
+            { time: 4, text: "ECR highway lights & midnight breeze" },
+            { time: 9, text: "Deep sub-bass & clear treble presence" },
+            { time: 14, text: "MSMI MUSIC • Always Ready" }
+          ]
+        }
+      ];
+
       function byId(id) {
         return document.getElementById(id) || null;
       }
@@ -769,86 +862,86 @@
         }
       }
 
-      const state = {
-        tracks: [],
-        currentTrackId: "",
-        isPlaying: false,
-        viewMode: "grid",
-        activeNav: "home",
-        searchQuery: "",
-        selectedArtist: "",
-        recentlyPlayedIds: loadJsonArray("msmi_recent_ids", []),
-        playedTrackIds: new Set(loadJsonArray("msmi_played_ids", [])),
-        queuedNextIds: [],
-        selectedTrackIds: new Set(),
-        multiSelectMode: false,
-        fullScreenSongListOpen: false,
-        contextTrackId: "",
-        lyricOffsetSec: 0,
-        largeLyricsFont: false,
-        randomPickIds: [],
-        likedIds: new Set(loadJsonArray("msmi_liked_ids", [])),
-        localIds: new Set(),
-        activeLyrics: DEFAULT_LYRICS,
-        activeLyricIdx: -1,
-        lyricsExpanded: false,
-        playbackRate: 1.0,
-        sleepTimerMinutes: 0,
-        sleepTimeoutId: null,
-        volume: 0.85,
-        isMuted: false,
-        previousVolumeBeforeMute: 0.85,
-        bassGainDb: 4,
-        trebleGainDb: 3
-      };
+      // IndexedDB helper for offline track caching & fast fallback
+      const DB_NAME = "msmi_music_studio_db";
+      const DB_STORE = "tracks_store";
 
-      const audio = new Audio();
-      audio.preload = "metadata";
-      audio.volume = state.volume;
-
-      // Optional Web Audio DSP chain (safe for same-origin/local files)
-      let audioCtx = null;
-      let bassFilter = null;
-      let trebleFilter = null;
-      let dspConnected = false;
-
-      function ensureWebAudioDsp() {
-        try {
-          if (dspConnected) {
-            if (bassFilter) bassFilter.gain.value = state.bassGainDb;
-            if (trebleFilter) trebleFilter.gain.value = state.trebleGainDb;
-            return;
+      function openMsmiDb() {
+        return new Promise(function (resolve) {
+          try {
+            if (!("indexedDB" in window)) return resolve(null);
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = function () {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(DB_STORE)) {
+                db.createObjectStore(DB_STORE, { keyPath: "id" });
+              }
+            };
+            req.onsuccess = function () { resolve(req.result || null); };
+            req.onerror = function () { resolve(null); };
+          } catch (_) {
+            resolve(null);
           }
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return;
-          if (!audioCtx) audioCtx = new Ctx();
-          if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+        });
+      }
 
-          const sourceNode = audioCtx.createMediaElementSource(audio);
-          bassFilter = audioCtx.createBiquadFilter();
-          bassFilter.type = "lowshelf";
-          bassFilter.frequency.value = 140;
-          bassFilter.gain.value = state.bassGainDb;
+      async function saveTrackToIndexedDb(track, blob) {
+        try {
+          const db = await openMsmiDb();
+          if (!db) return;
+          const tx = db.transaction(DB_STORE, "readwrite");
+          tx.objectStore(DB_STORE).put({
+            id: track.id,
+            title: track.title,
+            artist: track.artist,
+            collection: track.collection || "Local Uploads",
+            source: track.source || "Offline Cache",
+            cover: track.cover || FALLBACK_COVER,
+            lyrics: track.lyrics || DEFAULT_LYRICS,
+            blob: blob || null,
+            updatedAt: Date.now()
+          });
+        } catch (_) {}
+      }
 
-          trebleFilter = audioCtx.createBiquadFilter();
-          trebleFilter.type = "highshelf";
-          trebleFilter.frequency.value = 3200;
-          trebleFilter.gain.value = state.trebleGainDb;
-
-          sourceNode.connect(bassFilter);
-          bassFilter.connect(trebleFilter);
-          trebleFilter.connect(audioCtx.destination);
-          dspConnected = true;
-          setTextSafe("dspStatusBadge", "DSP Active");
+      async function loadCachedTracksFromIndexedDb() {
+        try {
+          const db = await openMsmiDb();
+          if (!db) return [];
+          return await new Promise(function (resolve) {
+            const tx = db.transaction(DB_STORE, "readonly");
+            const req = tx.objectStore(DB_STORE).getAll();
+            req.onsuccess = function () {
+              const rows = Array.isArray(req.result) ? req.result : [];
+              const hydrated = rows.map(function (r) {
+                let srcUrl = r.src || "";
+                if (r.blob instanceof Blob) {
+                  srcUrl = URL.createObjectURL(r.blob);
+                }
+                return {
+                  id: r.id,
+                  title: r.title || "MSMI Track",
+                  artist: r.artist || "MSMI MUSIC • Offline",
+                  collection: r.collection || "Local Uploads",
+                  source: r.source || "Offline Cache",
+                  cover: r.cover || FALLBACK_COVER,
+                  src: srcUrl,
+                  lyrics: Array.isArray(r.lyrics) && r.lyrics.length ? r.lyrics : DEFAULT_LYRICS,
+                  isOfflineCached: Boolean(r.blob instanceof Blob)
+                };
+              });
+              resolve(hydrated);
+            };
+            req.onerror = function () { resolve([]); };
+          });
         } catch (_) {
-          // Cross-origin streams continue playing directly on HTMLAudioElement
+          return [];
         }
       }
 
-      let toastTimer = null;
-      function showToast(msg) {
-        try {
-          const banner = byId("toastBanner");
+      const state = {
+        tracks: STARTER_TRACKS.map(function (t) { return Object.assign({}, t); }),
+        currentTrackId: STARTER_TRACKS[0] ? STARTER_TRACKS[0].id : "",
           const textEl = byId("toastText");
           if (!banner || !textEl) return;
           textEl.textContent = String(msg || "");
@@ -1375,12 +1468,15 @@
 
           if (hasArtistFilter) {
             const af = state.selectedArtist.toLowerCase();
-            const artistMatches = matches.filter(function (t) {
-              return t.artist.toLowerCase().indexOf(af) !== -1 ||
-                t.title.toLowerCase().indexOf(af) !== -1 ||
-                (state.activeNav === "local" && state.localIds.has(t.id));
+            matches = matches.filter(function (t) {
+              const col = String(t.collection || "").toLowerCase();
+              const art = String(t.artist || "").toLowerCase();
+              const ttl = String(t.title || "").toLowerCase();
+              if (state.selectedArtist === "Local Uploads") {
+                return state.localIds.has(t.id) || col.indexOf("local") !== -1;
+              }
+              return col.indexOf(af) !== -1 || art.indexOf(af) !== -1 || ttl.indexOf(af) !== -1;
             });
-            if (artistMatches.length) matches = artistMatches;
           }
 
           if (q) {
@@ -1838,7 +1934,7 @@
       async function fetchSyncedLyricsForTitle(title) {
         if (!title) return null;
         try {
-          const q = encodeURIComponent(title.replace(/\b(tamil|mp3|audio|hq|hd)\b/gi, "").trim() || title);
+          const q = encodeURIComponent(title.replace(/\b(tamil|mp3|audio|hq|hd|msmi|music)\b/gi, "").trim() || title);
           const res = await fetch("https://lrclib.net/api/search?q=" + q);
           if (!res.ok) return null;
           const results = await res.json();
@@ -1846,6 +1942,21 @@
           const match = results.find(function (item) { return item && typeof item.syncedLyrics === "string" && item.syncedLyrics.trim(); });
           if (!match) return null;
           return parseLrcText(match.syncedLyrics);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function fetchOnlineArtworkForTitle(title) {
+        if (!title) return null;
+        try {
+          const term = encodeURIComponent((title.replace(/\b(tamil|mp3|audio|hq|hd|msmi|music)\b/gi, "").trim() || title) + " tamil");
+          const res = await fetch("https://itunes.apple.com/search?media=music&entity=song&limit=1&term=" + term);
+          if (!res.ok) return null;
+          const data = await res.json();
+          const first = data && Array.isArray(data.results) ? data.results[0] : null;
+          const art = first && (first.artworkUrl100 || first.artworkUrl60);
+          return art ? String(art).replace("100x100bb", "300x300bb").replace("60x60bb", "300x300bb") : null;
         } catch (_) {
           return null;
         }
@@ -1953,26 +2064,33 @@
               if (lrclibSynced) parsedLyrics = lrclibSynced;
             }
 
+            const onlineArt = await fetchOnlineArtworkForTitle(title);
+            const coverToUse = onlineArt || (defaultCover !== FALLBACK_COVER ? defaultCover : FALLBACK_COVER);
+
             archiveTracks.push({
               id: "archive_" + ARCHIVE_IDENTIFIER + "_" + cleanName,
               title: title,
               artist: "MSMI MUSIC",
+              collection: "MSMI Studio",
               source: ARCHIVE_IDENTIFIER,
-              cover: defaultCover,
+              cover: coverToUse,
               src: streamUrl,
               lyrics: parsedLyrics
             });
           }
 
           const preservedLocalTracks = state.tracks.filter(function (t) { return state.localIds.has(t.id); });
-          state.tracks = archiveTracks.concat(preservedLocalTracks);
-
-          if (!state.currentTrackId && state.tracks.length) {
-            state.currentTrackId = state.tracks[0].id;
-            if (state.tracks[0].src) {
-              audio.src = state.tracks[0].src;
-              audio.load();
+          if (archiveTracks.length > 0) {
+            state.tracks = archiveTracks.concat(preservedLocalTracks);
+            if (!state.tracks.some(function (t) { return t.id === state.currentTrackId; }) && state.tracks[0]) {
+              state.currentTrackId = state.tracks[0].id;
+              if (state.tracks[0].src) {
+                audio.src = state.tracks[0].src;
+                audio.load();
+              }
             }
+          } else if (!state.tracks.length) {
+            state.tracks = STARTER_TRACKS.map(function (t) { return Object.assign({}, t); }).concat(preservedLocalTracks);
           }
 
           const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -1987,12 +2105,18 @@
           if (state.fullScreenSongListOpen) renderFullScreen5ColList();
 
           if (showFeedback) {
-            showToast("Synced " + archiveTracks.length + " songs from " + ARCHIVE_IDENTIFIER);
+            showToast("Synced " + archiveTracks.length + " Archive song(s) (" + state.tracks.length + " total ready)");
           }
         } catch (_) {
-          setTextSafe("lastSyncTimeLabel", "Offline/Retry");
+          if (!state.tracks.length) {
+            state.tracks = STARTER_TRACKS.map(function (t) { return Object.assign({}, t); });
+          }
+          setTextSafe("lastSyncTimeLabel", "Starter Ready");
+          renderFeaturedAndFullscreen();
+          renderSections();
+          renderQueue();
           if (showFeedback) {
-            showToast("Archive sync notice — retry or upload local MP3s");
+            showToast("Using ready MSMI MUSIC tracks — retry sync or add local MP3s");
           }
         } finally {
           if (syncIcon) syncIcon.classList.remove("animate-spin");
@@ -2224,15 +2348,18 @@
           const objectUrl = URL.createObjectURL(file);
           const id = "local_" + Date.now() + "_" + i + "_" + file.name;
           state.localIds.add(id);
-          return {
+          const trackObj = {
             id: id,
             title: cleanTitleFromFilename(file.name),
             artist: "MSMI MUSIC • Local File",
+            collection: "Local Uploads",
             source: "Local File",
             cover: FALLBACK_COVER,
             src: objectUrl,
             lyrics: DEFAULT_LYRICS
           };
+          saveTrackToIndexedDb(trackObj, file);
+          return trackObj;
         });
 
         state.tracks = state.tracks.concat(newLocalTracks);
@@ -2241,7 +2368,7 @@
         renderSections();
         renderQueue();
         if (state.fullScreenSongListOpen) renderFullScreen5ColList();
-        showToast("Added " + newLocalTracks.length + " local song(s)");
+        showToast("Added " + newLocalTracks.length + " local song(s) & cached offline");
         e.target.value = "";
       });
 
@@ -2424,20 +2551,46 @@
       });
 
       // Safe boot sequence
-      try {
-        updateCounters();
-        markTrackPlayedAndCheckAll("");
-        updateLyricOffsetLabel();
-        applyVolumeToAudio();
-        renderPopularArtists();
-        renderFeaturedAndFullscreen();
-        renderLyricsLines(DEFAULT_LYRICS);
-        renderSections();
-        renderQueue();
-        syncInternetArchiveTracks(false);
-      } catch (bootErr) {
-        console.warn("[MSMI MUSIC] Boot notice:", bootErr);
-      }
+      (async function bootApp() {
+        try {
+          const cachedOfflineTracks = await loadCachedTracksFromIndexedDb();
+          if (cachedOfflineTracks.length) {
+            cachedOfflineTracks.forEach(function (ct) {
+              if (String(ct.id || "").indexOf("local_") === 0) {
+                state.localIds.add(ct.id);
+              }
+            });
+            const existingIds = new Set(state.tracks.map(function (t) { return t.id; }));
+            const uniqueCached = cachedOfflineTracks.filter(function (t) { return !existingIds.has(t.id); });
+            state.tracks = state.tracks.concat(uniqueCached);
+          }
+
+          if (!state.tracks.length) {
+            state.tracks = STARTER_TRACKS.map(function (t) { return Object.assign({}, t); });
+          }
+          if (!state.currentTrackId && state.tracks[0]) {
+            state.currentTrackId = state.tracks[0].id;
+          }
+
+          updateCounters();
+          markTrackPlayedAndCheckAll("");
+          updateLyricOffsetLabel();
+          applyVolumeToAudio();
+          renderPopularArtists();
+          renderFeaturedAndFullscreen();
+          renderLyricsLines(DEFAULT_LYRICS);
+          renderSections();
+          renderQueue();
+          await syncInternetArchiveTracks(false);
+        } catch (bootErr) {
+          console.warn("[MSMI MUSIC] Boot notice:", bootErr);
+          if (!state.tracks.length) {
+            state.tracks = STARTER_TRACKS.map(function (t) { return Object.assign({}, t); });
+          }
+          renderSections();
+          renderQueue();
+        }
+      })();
     })();
   </script>
 </body>
