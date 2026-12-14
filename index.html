@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-device="desktop" data-orientation="landscape">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -17,6 +17,8 @@
       --bg-card: #131d33;
       --bg-card-hover: #192642;
       --accent: #ef233c;
+      --surface-light: rgba(255, 255, 255, 0.94);
+      --glass-white: rgba(255, 255, 255, 0.88);
       --border: rgba(148, 163, 184, 0.14);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
@@ -31,10 +33,35 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100vh;
-      overflow: hidden;
-      background: radial-gradient(circle at 18% 0%, #152342 0%, var(--bg-base) 60%);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(239, 35, 60, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(255, 255, 255, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 22% 18%, #162546 0%, var(--bg-base) 64%);
       color: var(--text-main);
+    }
+
+    /* Automatic Device & Orientation Layout Adaptation */
+    html[data-device="desktop"][data-orientation="landscape"] body {
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    html[data-device="phone"][data-orientation="portrait"] .featured-hero-card {
+      padding: 0.625rem 0.75rem;
+      gap: 0.625rem;
+    }
+
+    html[data-device="phone"][data-orientation="landscape"] .phone-compact-header {
+      flex-wrap: nowrap;
+    }
+
+    .glass-white-pill {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(255, 241, 242, 0.9));
+      color: #0f172a;
+      border: 1px solid rgba(239, 35, 60, 0.35);
+      box-shadow: 0 8px 24px -10px rgba(239, 35, 60, 0.45);
     }
 
     @keyframes spinVinyl {
@@ -49,7 +76,7 @@
 
     @keyframes activeCardPulse {
       0%, 100% { box-shadow: 0 0 0 1px rgba(239, 35, 60, 0.65), 0 10px 26px -8px rgba(239, 35, 60, 0.45); }
-      50% { box-shadow: 0 0 0 2px rgba(253, 164, 175, 0.75), 0 12px 32px -6px rgba(239, 35, 60, 0.65); }
+      50% { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), 0 12px 32px -6px rgba(239, 35, 60, 0.65); }
     }
 
     @keyframes albumFloatPulse {
@@ -182,7 +209,7 @@
     .lyric-line.active-lyric {
       color: #ffffff;
       font-weight: 700;
-      background: rgba(239, 35, 60, 0.2);
+      background: rgba(239, 35, 60, 0.22);
       border-left: 3px solid #ef233c;
       text-shadow: 0 0 14px rgba(239, 35, 60, 0.45);
     }
@@ -198,7 +225,12 @@
 
     @media (max-width: 1023px) {
       html, body {
-        height: 100dvh;
+        min-height: 100dvh;
+        height: auto;
+        overflow-y: auto;
+      }
+      .lyrics-dock-bar.expanded {
+        max-height: 155px;
       }
     }
     @media (max-height: 520px) and (orientation: landscape) {
@@ -208,33 +240,47 @@
     }
   </style>
 </head>
-<body class="flex flex-col h-[100dvh] overflow-hidden select-none">
+<body data-device="desktop" data-orientation="landscape" class="flex flex-col min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden select-none">
 
-  <!-- Locked 3-Column Studio Workspace -->
-  <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[235px_minmax(0,1fr)_315px] gap-2.5 sm:gap-3 p-2.5 sm:p-3 pb-1.5 max-w-[1720px] w-full mx-auto overflow-hidden">
+  <!-- Adaptive Workspace: Single-column natural flow on phone/tablet, locked 3-column studio on desktop -->
+  <div id="studioWorkspaceGrid" class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[235px_minmax(0,1fr)_315px] gap-2.5 sm:gap-3 p-2.5 sm:p-3 pb-2 max-w-[1720px] w-full mx-auto lg:overflow-hidden">
 
-    <!-- LEFT SIDEBAR -->
-    <aside class="bg-[#0f1626]/95 border border-slate-800/80 rounded-2xl p-2.5 sm:p-3.5 flex flex-row lg:flex-col items-center lg:items-stretch justify-between gap-2 lg:gap-3 shrink-0 lg:min-h-0 lg:overflow-y-auto">
-      <div class="flex lg:flex-col items-center lg:items-stretch justify-between lg:justify-start gap-2 lg:gap-3.5 w-full lg:w-auto min-w-0">
-        <!-- Brand Header with Spectrum Logo & Rotating Vinyl -->
-        <div class="flex items-center gap-2.5 lg:pb-3 lg:border-b lg:border-slate-800/80 min-w-0">
-          <div class="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0">
-            <img id="brandSpectrumLogo" src="" alt="MSMI MUSIC Logo" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border border-cyan-400/40 shadow-lg" />
-            <div id="brandVinylBadge" class="w-4 h-4 rounded-full bg-[#090d16] border border-[#ef233c] flex items-center justify-center absolute -bottom-0.5 -right-0.5 vinyl-spin vinyl-paused">
-              <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+    <!-- LEFT SIDEBAR (Desktop Rail + Compact Mobile/Tablet Nav Strip) -->
+    <aside class="bg-[#0f1626]/95 border border-slate-800/80 rounded-2xl p-2.5 sm:p-3.5 flex flex-col justify-between gap-2 lg:gap-3 shrink-0 lg:min-h-0 lg:overflow-y-auto">
+      <div class="flex flex-col gap-2 lg:gap-3.5 w-full min-w-0">
+        <!-- Brand Header with Spectrum Logo, Rotating Vinyl & Auto Device/Orientation Badge -->
+        <div class="flex items-center justify-between lg:justify-start gap-2.5 lg:pb-3 lg:border-b lg:border-slate-800/80 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0">
+              <img id="brandSpectrumLogo" src="" alt="MSMI MUSIC Logo" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border border-white/40 shadow-lg" />
+              <div id="brandVinylBadge" class="w-4 h-4 rounded-full bg-[#090d16] border border-[#ef233c] flex items-center justify-center absolute -bottom-0.5 -right-0.5 vinyl-spin vinyl-paused">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs sm:text-sm font-extrabold tracking-wider text-white truncate">MSMI MUSIC</span>
+                <span id="deviceOrientationBadge" class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full glass-white-pill tracking-wide">AUTO • SYNC</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-emerald-400 font-medium">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <span id="liveSyncStatus" class="truncate">msmimusic_202612</span>
+              </div>
             </div>
           </div>
-          <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-extrabold tracking-wider text-white truncate">MSMI MUSIC</div>
-            <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-emerald-400 font-medium">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-              <span id="liveSyncStatus" class="truncate">msmimusic_202612</span>
-            </div>
+
+          <div class="flex lg:hidden items-center gap-1.5 shrink-0">
+            <button id="mobileSongsJumpBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#ef233c] hover:bg-rose-500 text-white text-[11px] font-extrabold transition">
+              ♪ Songs (<span id="mobileSongsCount">0</span>)
+            </button>
+            <label for="localAudioInput" class="px-2.5 py-1.5 rounded-xl glass-white-pill text-[11px] font-extrabold cursor-pointer transition">
+              + MP3
+            </label>
           </div>
         </div>
 
-        <!-- Navigation -->
-        <nav class="flex lg:flex-col items-center lg:items-stretch gap-1 overflow-x-auto lg:overflow-visible" aria-label="Primary Navigation">
+        <!-- Navigation (Includes dedicated Songs list view for phones/tablets) -->
+        <nav class="flex lg:flex-col items-center lg:items-stretch gap-1 overflow-x-auto pb-0.5 lg:pb-0 lg:overflow-visible" aria-label="Primary Navigation">
           <button data-nav="home" type="button" class="nav-btn flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#ef233c] text-white transition shrink-0">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
@@ -242,13 +288,17 @@
             <span>Home</span>
           </button>
 
+          <button data-nav="songs" type="button" class="nav-btn lg:hidden flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-200 bg-slate-800/80 hover:bg-slate-700 transition shrink-0">
+            <span>♪ Songs List</span>
+            <span id="phoneNavSongsCount" class="text-[10px] px-1.5 py-0.5 rounded-full bg-[#ef233c] text-white font-mono">0</span>
+          </button>
+
           <button data-nav="all" type="button" class="nav-btn flex items-center justify-between gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800/70 transition shrink-0">
             <span class="flex items-center gap-2 min-w-0">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
-              <span class="hidden sm:inline lg:inline truncate">Show All Songs</span>
-              <span class="sm:hidden">All</span>
+              <span class="truncate">Show All Songs</span>
             </span>
             <span id="allSongsCountBadge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-rose-200 font-mono">0</span>
           </button>
@@ -257,7 +307,7 @@
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="11" cy="11" r="7" /><path stroke-linecap="round" d="M21 21l-4.35-4.35" />
             </svg>
-            <span class="hidden sm:inline lg:inline">Search</span>
+            <span>Search</span>
           </button>
 
           <button data-nav="liked" type="button" class="nav-btn flex items-center justify-between gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800/70 transition shrink-0">
@@ -265,7 +315,7 @@
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
               </svg>
-              <span class="hidden sm:inline lg:inline">Liked</span>
+              <span>Liked</span>
             </span>
             <span id="likedCountBadge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
           </button>
@@ -275,20 +325,20 @@
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
               </svg>
-              <span class="hidden sm:inline lg:inline">Local</span>
+              <span>Local</span>
             </span>
             <span id="localCountBadge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
           </button>
         </nav>
 
-        <!-- Full-Screen 5-Column Catalog Trigger + Local MP3 Upload -->
-        <div class="flex lg:flex-col gap-1.5 lg:pt-3 lg:border-t lg:border-slate-800/80 shrink-0">
-          <button id="openFullCatalogBtn" type="button" class="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-xs font-bold cursor-pointer transition whitespace-nowrap" title="Open Full-Screen 5-Column Song Catalog (No Sidebars)">
+        <!-- Full-Screen 5-Column Catalog Trigger + Local MP3 Upload (Desktop Rail) -->
+        <div class="hidden lg:flex flex-col gap-1.5 pt-3 border-t border-slate-800/80 shrink-0">
+          <button id="openFullCatalogBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl glass-white-pill text-xs font-extrabold cursor-pointer transition whitespace-nowrap" title="Open Full-Screen 5-Column Song Catalog (No Sidebars)">
             <span>⛶</span>
-            <span class="hidden sm:inline lg:inline">5-Col Full View</span>
+            <span>5-Col Full View</span>
           </button>
 
-          <label for="localAudioInput" class="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-200 text-xs font-semibold cursor-pointer transition whitespace-nowrap">
+          <label for="localAudioInput" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-200 text-xs font-semibold cursor-pointer transition whitespace-nowrap">
             <svg class="w-3.5 h-3.5 text-[#ef233c] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
@@ -298,7 +348,7 @@
         </div>
       </div>
 
-      <!-- Archive Sync & Playlist Download Box -->
+      <!-- Archive Sync & Playlist Download Box (Desktop) -->
       <div class="hidden lg:block bg-[#131d33] border border-slate-800 rounded-xl p-3 space-y-2 shrink-0">
         <div class="flex items-center justify-between text-xs font-semibold text-slate-200">
           <span>Archive Only</span>
@@ -320,8 +370,8 @@
     </aside>
 
     <!-- CENTER STAGE -->
-    <main class="bg-[#0f1626]/95 border border-slate-800/80 rounded-2xl p-3 sm:p-4 flex flex-col gap-2.5 sm:gap-3 min-h-0 overflow-hidden">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
+    <main class="bg-[#0f1626]/95 border border-slate-800/80 rounded-2xl p-3 sm:p-4 flex flex-col gap-2.5 sm:gap-3 lg:min-h-0 lg:overflow-hidden">
+      <div class="phone-compact-header flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 id="stageTitle" class="text-base sm:text-xl font-extrabold tracking-tight text-white">MSMI MUSIC</h1>
@@ -330,7 +380,7 @@
               <button id="clearArtistFilterBtn" type="button" class="hover:text-white font-bold" title="Reset artist filter">✕</button>
             </span>
           </div>
-          <p id="stageSubtitle" class="text-[11px] text-slate-400 truncate">Long-press any song for menu • Tap Playing Song for Full Screen</p>
+          <p id="stageSubtitle" class="text-[11px] text-slate-400 truncate">Tap song to play • Quick buttons for Like, Download, Next & Menu</p>
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
@@ -344,15 +394,15 @@
 
           <button id="playAllSequentialBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200 text-xs font-semibold flex items-center gap-1 transition" title="Play all available songs sequentially">
             <span>▶▶</span>
-            <span class="hidden sm:inline">Play All</span>
+            <span>Play All</span>
           </button>
 
-          <button id="headerFullCatalogBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/40 text-indigo-200 text-xs font-semibold flex items-center gap-1 transition" title="Open Full-Screen 5-Column Catalog (No Sidebars)">
+          <button id="headerFullCatalogBtn" type="button" class="px-2.5 py-1.5 rounded-xl glass-white-pill text-xs font-extrabold flex items-center gap-1 transition" title="Open Full-Screen 5-Column Catalog (No Sidebars)">
             <span>⛶</span>
-            <span class="hidden md:inline">5-Col List</span>
+            <span>5-Col List</span>
           </button>
 
-          <button id="mobileSyncBtn" type="button" class="lg:hidden px-2.5 py-1.5 rounded-xl bg-[#131d33] hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-rose-300 flex items-center gap-1 transition" title="Sync msmimusic_202612">
+          <button id="mobileSyncBtn" type="button" class="lg:hidden px-2.5 py-1.5 rounded-xl bg-[#131d33] hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-rose-300 flex items-center gap-1 transition" title="Sync msmimusic_202612">
             <span>↻</span>
             <span>Sync</span>
           </button>
@@ -364,15 +414,9 @@
 
           <div class="inline-flex rounded-xl bg-[#131d33] p-0.5 border border-slate-800">
             <button id="gridViewBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#ef233c] text-white flex items-center gap-1 transition">
-              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-              </svg>
               <span>Grid</span>
             </button>
             <button id="listViewBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1 transition">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
               <span>List</span>
             </button>
           </div>
@@ -380,9 +424,9 @@
       </div>
 
       <!-- Featured / Active Song Card -->
-      <section id="featuredCardSection" class="bg-gradient-to-r from-[#182646] via-[#131d33] to-[#201226] border border-rose-500/35 hover:border-rose-500/60 playing-album-highlight paused rounded-2xl p-2.5 sm:p-3 flex items-center gap-3 shrink-0 cursor-pointer transition">
-        <div id="featuredAlbumWrap" class="relative w-14 h-14 sm:w-16 sm:h-16 shrink-0 album-live-zoom paused">
-          <img id="featuredCover" src="" alt="MSMI MUSIC Album Cover" class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover shadow-md border border-white/15" />
+      <section id="featuredCardSection" class="featured-hero-card bg-gradient-to-r from-[#1d2d52] via-[#131d33] to-[#2a111a] border border-rose-500/40 hover:border-white/50 playing-album-highlight paused rounded-2xl p-2.5 sm:p-3 flex items-center gap-3 shrink-0 cursor-pointer transition">
+        <div id="featuredAlbumWrap" class="relative w-12 h-12 sm:w-16 sm:h-16 shrink-0 album-live-zoom paused">
+          <img id="featuredCover" src="" alt="MSMI MUSIC Album Cover" class="w-12 h-12 sm:w-16 sm:h-16 rounded-xl object-cover shadow-md border border-white/25" />
           <div id="featuredMiniVinyl" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#090d16] border-2 border-[#ef233c] flex items-center justify-center absolute -bottom-1 -right-1 vinyl-spin vinyl-paused">
             <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
           </div>
@@ -391,12 +435,15 @@
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#ef233c]">
             <span id="featuredLiveBadge" class="px-1.5 py-0.5 rounded bg-[#ef233c] text-white font-extrabold">MSMI MUSIC</span>
-            <span id="featuredSourceBadge" class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-200 font-semibold truncate">msmimusic_202612</span>
-            <span id="audioEngineBadge" class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">READY</span>
+            <span id="featuredSourceBadge" class="px-2 py-0.5 rounded-full bg-white/95 text-slate-900 font-extrabold truncate">msmimusic_202612</span>
+            <span id="audioEngineBadge" class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 font-semibold">READY</span>
           </div>
           <h2 id="featuredTitle" class="text-sm sm:text-base font-extrabold text-white truncate mt-0.5">Syncing msmimusic_202612...</h2>
           <p id="featuredArtist" class="text-[11px] sm:text-xs text-slate-300 truncate">Tap card to open Full-Screen Studio View</p>
-          <p id="playbackErrorBanner" class="hidden mt-1 text-[11px] font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2 py-0.5 truncate"></p>
+          <div id="playbackErrorBanner" class="hidden mt-1 flex items-center justify-between gap-2 text-[11px] font-semibold text-amber-200 bg-amber-500/15 border border-amber-400/40 rounded-lg px-2 py-0.5">
+            <span id="playbackErrorText" class="truncate"></span>
+            <button id="retryPlaybackBtn" type="button" class="px-1.5 py-0.5 rounded bg-amber-400/25 hover:bg-amber-400/40 text-amber-100 text-[10px] font-extrabold shrink-0">Retry</button>
+          </div>
         </div>
 
         <div id="featuredActionGroup" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -404,14 +451,14 @@
             <span id="featuredPlayIcon" class="play-icon-center">▶</span>
             <span id="featuredPlayLabel" class="hidden sm:inline">Play</span>
           </button>
-          <button id="featuredLikeBtn" type="button" class="play-icon-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition" title="Like track">
+          <button id="featuredLikeBtn" type="button" class="play-icon-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/95 hover:bg-white text-[#ef233c] text-xs font-extrabold transition" title="Like track">
             ♡
           </button>
         </div>
       </section>
 
-      <!-- DEDICATED INTERNAL SCROLL BOX FOR SONGS -->
-      <div id="songsScrollBox" class="flex-1 min-h-0 overflow-y-auto pr-1 space-y-4">
+      <!-- SONGS LIST CONTAINER: Guaranteed visible height on phones & scrollable on desktop -->
+      <div id="songsScrollBox" class="flex-1 min-h-[260px] sm:min-h-[300px] lg:min-h-0 overflow-y-auto pr-1 space-y-4">
         <div id="curatedSectionsWrapper" class="space-y-4">
           <section>
             <div class="flex items-center justify-between mb-2">
@@ -428,11 +475,25 @@
             <div class="flex items-center justify-between mb-2">
               <div>
                 <h2 class="text-xs sm:text-sm font-extrabold text-white">Random Picks For You</h2>
-                <p class="text-[10px] sm:text-[11px] text-slate-400">Shuffled tracks from msmimusic_202612 • Long-press card for options</p>
+                <p class="text-[10px] sm:text-[11px] text-slate-400">Shuffled tracks from msmimusic_202612 • Use action buttons or ⋮ menu</p>
               </div>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 font-semibold">ARCHIVE</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full glass-white-pill font-extrabold">ARCHIVE</span>
             </div>
             <div id="randomPicksContainer" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+          </section>
+
+          <!-- Complete Song List Section right below Random Picks so all songs are always reachable -->
+          <section id="phoneFullSongListSection" class="pt-1 border-t border-slate-800/80">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div>
+                <h2 class="text-xs sm:text-sm font-extrabold text-white">All Songs in msmimusic_202612 (<span id="inlineAllSongsCount">0</span>)</h2>
+                <p class="text-[10px] sm:text-[11px] text-slate-400">Every track with Play, Like, Download %, Next & Options</p>
+              </div>
+              <button id="inlineDownloadAllBtn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-[#ef233c]/20 hover:bg-[#ef233c]/35 border border-[#ef233c]/40 text-rose-100 font-semibold transition">
+                ⬇ All
+              </button>
+            </div>
+            <div id="phoneAllSongsContainer" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
           </section>
         </div>
 
@@ -453,8 +514,8 @@
       </div>
     </main>
 
-    <!-- RIGHT RAIL -->
-    <aside class="bg-[#0f1626]/95 border border-slate-800/80 rounded-2xl p-3 flex flex-col gap-3 min-h-0 overflow-hidden">
+    <!-- RIGHT RAIL (Desktop Rail; also accessible on mobile/tablet below songs without hiding songs) -->
+    <aside class="bg-[#0f1626]/95 border border-slate-800/80 rounded-2xl p-3 flex flex-col gap-3 shrink-0 lg:min-h-0 lg:overflow-hidden">
       <div class="shrink-0">
         <div class="relative">
           <input id="sideSearchInput" type="text" placeholder="Filter songs or artists..." class="w-full bg-[#131d33] border border-slate-700/80 focus:border-[#ef233c] rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-400 outline-none transition" />
@@ -488,7 +549,7 @@
         <div class="bg-[#131d33] border border-slate-800 rounded-xl p-2.5 space-y-2">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-bold uppercase tracking-wider text-white">Hi-Fi Enhancer</h3>
-            <span id="dspStatusText" class="text-[10px] px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 font-semibold">ACTIVE</span>
+            <span id="dspStatusText" class="text-[10px] px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 font-semibold">NATIVE AUDIO</span>
           </div>
 
           <div class="grid grid-cols-3 gap-1.5">
@@ -633,7 +694,7 @@
             ⬇ All & Playlist
           </button>
 
-          <label for="localAudioInput" class="px-2.5 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200 text-xs font-semibold cursor-pointer transition">
+          <label for="localAudioInput" class="px-2.5 py-1.5 rounded-xl glass-white-pill text-xs font-extrabold cursor-pointer transition">
             + Upload
           </label>
 
@@ -697,7 +758,7 @@
             </div>
 
             <div class="hidden md:flex items-center justify-end gap-2">
-              <span class="text-[11px] font-semibold text-rose-200 bg-rose-500/15 border border-rose-500/30 px-2.5 py-1 rounded-full">MSMI MUSIC</span>
+              <span class="text-[11px] font-extrabold text-slate-900 glass-white-pill px-2.5 py-1 rounded-full">MSMI MUSIC</span>
             </div>
           </div>
         </div>
@@ -720,12 +781,12 @@
         <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#ef233c]">MSMI MUSIC STUDIO</div>
         <div class="text-xs text-slate-300 font-mono">msmimusic_202612</div>
       </div>
-      <button id="fsLikeBtn" type="button" class="play-icon-center w-9 h-9 rounded-full bg-slate-800/80 hover:bg-slate-700 text-sm text-white transition" title="Like">♡</button>
+      <button id="fsLikeBtn" type="button" class="play-icon-center w-9 h-9 rounded-full bg-white/95 hover:bg-white text-sm text-[#ef233c] font-extrabold transition" title="Like">♡</button>
     </div>
 
     <div class="relative z-10 flex flex-col items-center justify-center my-auto py-4 max-w-2xl w-full mx-auto text-center">
       <div class="relative flex items-center justify-center mb-5">
-        <img id="fsCover" src="" alt="Now Playing Artwork" class="w-44 h-44 sm:w-56 sm:h-56 rounded-2xl object-cover shadow-2xl border border-white/15 z-10 album-live-zoom paused" />
+        <img id="fsCover" src="" alt="Now Playing Artwork" class="w-44 h-44 sm:w-56 sm:h-56 rounded-2xl object-cover shadow-2xl border border-white/20 z-10 album-live-zoom paused" />
         <div id="fsVinylDisc" class="w-36 h-36 sm:w-48 sm:h-48 -ml-14 sm:-ml-16 rounded-full bg-[#060911] border-2 border-[#ef233c]/70 flex items-center justify-center vinyl-spin vinyl-paused shadow-2xl">
           <div class="w-12 h-12 rounded-full bg-[#ef233c] flex items-center justify-center">
             <span class="w-3 h-3 rounded-full bg-[#060911]"></span>
@@ -812,14 +873,14 @@
     </div>
   </div>
 
-  <!-- LONG-PRESS / RIGHT-CLICK SONG CONTEXT MENU -->
-  <div id="songContextMenu" class="fixed z-[75] hidden w-52 bg-[#131d33] border border-rose-500/40 rounded-2xl shadow-2xl p-1.5 text-xs">
+  <!-- LONG-PRESS / RIGHT-CLICK / ACTION-BUTTON SONG CONTEXT MENU -->
+  <div id="songContextMenu" class="fixed z-[75] hidden w-56 bg-[#131d33] border border-rose-500/40 rounded-2xl shadow-2xl p-1.5 text-xs">
     <div id="ctxTrackHeader" class="px-2.5 py-1.5 text-[11px] font-extrabold text-rose-200 truncate border-b border-slate-800 mb-1">Song Options</div>
     <button id="ctxPlayNowBtn" type="button" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-slate-800 text-white font-semibold flex items-center gap-2">▶ Play Now</button>
     <button id="ctxPlayNextBtn" type="button" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-slate-800 text-slate-200 font-medium flex items-center gap-2">⏭ Play Next</button>
     <button id="ctxFavBtn" type="button" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-slate-800 text-slate-200 font-medium flex items-center gap-2">♥ Favorite / Like</button>
     <button id="ctxSelectToggleBtn" type="button" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-slate-800 text-amber-200 font-medium flex items-center gap-2">☑ Select for Batch</button>
-    <button id="ctxDownloadBtn" type="button" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-slate-800 text-emerald-300 font-medium flex items-center gap-2">⬇ Download Song</button>
+    <button id="ctxDownloadBtn" type="button" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-slate-800 text-emerald-300 font-medium flex items-center gap-2">⬇ Download Song (% & Speed)</button>
     <button id="ctxEditLyricsBtn" type="button" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-slate-800 text-indigo-200 font-medium flex items-center gap-2">♪ Edit / Sync Lyrics</button>
     <button id="ctxRemoveBtn" type="button" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-rose-950/70 text-rose-400 font-semibold flex items-center gap-2 border-t border-slate-800 mt-1 pt-1.5">🗑 Remove Song</button>
   </div>
@@ -837,9 +898,19 @@
   </div>
 
   <!-- Toast Banner -->
-  <div id="toastBanner" class="fixed top-4 right-4 z-[80] hidden bg-[#131d33] border border-[#ef233c]/60 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl"></div>
+  <div id="toastBanner" class="fixed top-4 right-4 z-[80] hidden glass-white-pill text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-xl"></div>
 
   <script>
+    /**
+     * MSMI MUSIC STUDIO APPLICATION 2.3
+     * - Automatically detects device form-factor (phone, tablet, desktop) and orientation (portrait, landscape).
+     * - Sets address-bar favicon & brand logo with the neon spectrum equalizer emblem named MSMI MUSIC.
+     * - Composites every song's cover artwork with its song title and MSMI MUSIC tag using HTML5 Canvas.
+     * - Provides Full-Screen 5-Column Song Catalog with bottom player & synced lyrics dock.
+     * - Tracks live song download percentage and speed (KB/s or MB/s) with status HUD.
+     * - Keeps all songs and quick song options clearly accessible on phones and desktops without errors.
+     */
+
     const ARCHIVE_IDENTIFIER = "msmimusic_202612";
     const IDB_DB_NAME = "MSMI_MUSIC_OFFLINE_DB";
     const IDB_STORE_NAME = "audio_blobs";
@@ -884,209 +955,172 @@
     }
 
     function escapeSvgText(str) {
-      return String(str ?? "").replace(/[<>&"']/g, (ch) => ({
-        "<": "&lt;",
-        ">": "&gt;",
-        "&": "&amp;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[ch] || ""));
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    // 2nd Artwork (Circular Spectrum 'MUSIC' Emblem) for Address Bar & Brand Logo
-    function createSpectrumLogoDataUrl() {
+    // Spectrum Ring Equalizer Favicon & MSMI MUSIC Brand Emblem (2nd Image Style)
+    function buildSpectrumBrandLogoUrl() {
+      const barAngles = [];
+      const totalBars = 64;
+      for (let i = 0; i < totalBars; i++) {
+        const angleDeg = (i / totalBars) * 360;
+        const rad = (angleDeg * Math.PI) / 180;
+        const wave = Math.abs(Math.sin(i * 0.45)) * 18 + Math.abs(Math.cos(i * 0.25)) * 12 + 8;
+        const r1 = 112;
+        const r2 = r1 + wave;
+        const x1 = (200 + Math.cos(rad) * r1).toFixed(1);
+        const y1 = (200 + Math.sin(rad) * r1).toFixed(1);
+        const x2 = (200 + Math.cos(rad) * r2).toFixed(1);
+        const y2 = (200 + Math.sin(rad) * r2).toFixed(1);
+        barAngles.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="url(#ringSpec)" stroke-width="4.2" stroke-linecap="round" />`);
+      }
+
       const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
           <defs>
-            <linearGradient id="specGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#2563eb" />
+            <linearGradient id="ringSpec" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#3b82f6" />
               <stop offset="48%" stop-color="#06b6d4" />
               <stop offset="100%" stop-color="#ef233c" />
             </linearGradient>
+            <radialGradient id="coreGlow" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="#172554" />
+              <stop offset="70%" stop-color="#090d16" />
+              <stop offset="100%" stop-color="#050811" />
+            </radialGradient>
           </defs>
-          <rect width="128" height="128" rx="64" fill="#060b16" />
-          <circle cx="64" cy="64" r="52" fill="none" stroke="url(#specGrad)" stroke-width="6" stroke-dasharray="5 3" />
-          <circle cx="64" cy="64" r="44" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="2 4" />
-          <circle cx="64" cy="64" r="36" fill="#0b1324" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5" />
-          <text x="64" y="61" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="800" letter-spacing="0.8">MUSIC</text>
-          <text x="64" y="77" text-anchor="middle" fill="#fda4af" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="800" letter-spacing="1.2">MSMI</text>
+          <rect width="400" height="400" rx="64" fill="#060913" />
+          <circle cx="200" cy="200" r="146" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2" />
+          ${barAngles.join("")}
+          <circle cx="200" cy="200" r="108" fill="url(#coreGlow)" stroke="url(#ringSpec)" stroke-width="4" />
+          <text x="200" y="192" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="30" font-weight="900" letter-spacing="1.5">MSMI</text>
+          <text x="200" y="224" text-anchor="middle" fill="#fda4af" font-family="Inter, sans-serif" font-size="18" font-weight="800" letter-spacing="3">MUSIC</text>
         </svg>
       `.trim();
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
     function applyAddressBarAndBrandLogos() {
-      const spectrumUrl = createSpectrumLogoDataUrl();
+      const brandUrl = buildSpectrumBrandLogoUrl();
       const faviconEl = byId("dynamicPageFavicon");
       if (faviconEl) {
-        faviconEl.href = spectrumUrl;
+        faviconEl.setAttribute("href", brandUrl);
       }
-      const brandLogo = byId("brandSpectrumLogo");
-      if (brandLogo) {
-        brandLogo.onerror = () => {
-          brandLogo.onerror = null;
-          brandLogo.src = spectrumUrl;
-        };
-        brandLogo.src = spectrumUrl;
-      }
-    }
-
-    // 1st Artwork (Golden Treble Clef Logo + Song Title + MSMI MUSIC) on HTML5 Canvas with SVG Fallback
-    const coverCache = new Map();
-    let goldenLogoImagePromise = null;
-
-    function createGoldenTrebleSvgUrl() {
-      const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-          <defs>
-            <radialGradient id="glitterBg" cx="50%" cy="50%" r="55%">
-              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.28" />
-              <stop offset="65%" stop-color="#111827" stop-opacity="0.7" />
-              <stop offset="100%" stop-color="#050811" stop-opacity="1" />
-            </radialGradient>
-            <linearGradient id="goldClef" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#fef08a" />
-              <stop offset="50%" stop-color="#f59e0b" />
-              <stop offset="100%" stop-color="#b45309" />
-            </linearGradient>
-          </defs>
-          <rect width="256" height="256" fill="#050811" />
-          <circle cx="128" cy="128" r="108" fill="url(#glitterBg)" stroke="#f59e0b" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="3 5" />
-          <path d="M142 36c-15 0-25 13-25 32 0 14 7 26 16 38l-24 124c-3 15-13 24-26 24-15 0-26-10-26-23 0-12 9-20 20-20 9 0 16 6 17 15 1-8-1-16-5-22-7-9-20-10-30-3-13 9-19 26-14 42 6 20 25 32 46 30 22-2 38-16 42-38l20-110c10 9 18 22 18 36 0 20-13 38-32 44l-6 20c30-7 50-33 50-65 0-29-17-52-42-62 6-15 7-32 1-48-4-13-13-23-22-23zm-3 22c5 0 9 7 9 16 0 10-4 20-10 29-4-11-6-23-4-33 1-7 3-12 5-12z" fill="url(#goldClef)" />
-        </svg>
-      `.trim();
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-    }
-
-    function loadGoldenTrebleImage() {
-      if (goldenLogoImagePromise) return goldenLogoImagePromise;
-      goldenLogoImagePromise = new Promise((resolve) => {
-        try {
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = () => resolve(null);
-          img.src = createGoldenTrebleSvgUrl();
-        } catch (_) {
-          resolve(null);
-        }
-      });
-      return goldenLogoImagePromise;
-    }
-
-    function buildSvgSongCoverFallback(title, subtitle = "MSMI MUSIC", bgStart = "#111827", bgEnd = "#070b14") {
-      const safeTitle = escapeSvgText(String(title || "MSMI TRACK").slice(0, 26));
-      const safeSub = escapeSvgText(String(subtitle || "MSMI MUSIC").slice(0, 26));
-      const safeStart = escapeSvgText(bgStart);
-      const safeEnd = escapeSvgText(bgEnd);
-      const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
-          <defs>
-            <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="${safeStart}" />
-              <stop offset="100%" stop-color="${safeEnd}" />
-            </linearGradient>
-            <linearGradient id="goldClef" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#fef08a" />
-              <stop offset="55%" stop-color="#f59e0b" />
-              <stop offset="100%" stop-color="#b45309" />
-            </linearGradient>
-          </defs>
-          <rect width="400" height="400" rx="28" fill="url(#bgGrad)" />
-          <circle cx="200" cy="152" r="88" fill="#090d16" stroke="#f59e0b" stroke-opacity="0.5" stroke-width="2.5" stroke-dasharray="4 5" />
-          <path d="M214 88c-12 0-20 10-20 25 0 11 5 20 12 30l-18 96c-2 11-10 18-20 18-11 0-20-8-20-18 0-9 7-15 16-15 7 0 12 4 13 11 1-6-1-12-4-17-6-7-16-8-24-2-10 7-15 20-11 33 5 15 19 25 36 23 17-1 29-12 32-29l15-85c8 7 14 17 14 28 0 16-10 29-25 34l-4 15c23-6 39-25 39-50 0-22-13-40-32-48 5-11 5-25 1-37-3-10-10-18-17-18zm-2 17c4 0 7 5 7 12 0 8-3 16-8 23-3-9-4-18-3-26 1-5 2-9 4-9z" fill="url(#goldClef)" />
-          <rect x="22" y="262" width="356" height="116" rx="18" fill="#090d16" fill-opacity="0.9" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1.5" />
-          <text x="200" y="305" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="800">${safeTitle}</text>
-          <text x="200" y="338" text-anchor="middle" fill="#fbbf24" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="800" letter-spacing="1.4">MSMI MUSIC • ${safeSub}</text>
-        </svg>
-      `.trim();
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-    }
-
-    function renderSongCoverOnCanvas(title, subtitle, bgStart, bgEnd, logoImg) {
-      const canvas = document.createElement("canvas");
-      canvas.width = 400;
-      canvas.height = 400;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return null;
-
-      const grad = ctx.createLinearGradient(0, 0, 400, 400);
-      grad.addColorStop(0, bgStart || "#111827");
-      grad.addColorStop(1, bgEnd || "#070b14");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 400, 400);
-
+      const logoImg = byId("brandSpectrumLogo");
       if (logoImg) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(200, 152, 92, 0, Math.PI * 2);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(logoImg, 108, 60, 184, 184);
-        ctx.restore();
+        logoImg.src = brandUrl;
       }
-
-      ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(200, 152, 92, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Label plate with song name & MSMI MUSIC
-      ctx.fillStyle = "rgba(9, 13, 22, 0.92)";
-      ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      if (typeof ctx.roundRect === "function") {
-        ctx.roundRect(22, 262, 356, 116, 18);
-      } else {
-        ctx.rect(22, 262, 356, 116);
-      }
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 21px Inter, Arial, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(String(title || "MSMI TRACK").slice(0, 26), 200, 305);
-
-      ctx.fillStyle = "#fbbf24";
-      ctx.font = "800 13px Inter, Arial, sans-serif";
-      ctx.fillText(`MSMI MUSIC • ${String(subtitle || "MSMI MUSIC").slice(0, 22)}`, 200, 338);
-
-      return canvas.toDataURL("image/png");
     }
 
-    function makeArchiveCoverDataUrl(title, subtitle = "MSMI MUSIC", bgStart = "#111827", bgEnd = "#070b14") {
-      const cleanTitle = String(title || "MSMI TRACK").slice(0, 26);
-      const cleanSub = String(subtitle || "MSMI MUSIC").slice(0, 26);
-      const cacheKey = `${cleanTitle}::${cleanSub}::${bgStart}::${bgEnd}`;
+    const coverCache = new Map();
+
+    // Canvas-composited Song Artwork with Song Title + MSMI MUSIC Brand Badge
+    function makeArchiveCoverDataUrl(title, subtitle = "MSMI MUSIC", bgStart = "#ef233c", bgEnd = "#0f172a") {
+      const cacheKey = `${title}::${subtitle}::${bgStart}::${bgEnd}`;
       if (coverCache.has(cacheKey)) {
         return coverCache.get(cacheKey);
       }
 
-      const fallbackUrl = buildSvgSongCoverFallback(cleanTitle, cleanSub, bgStart, bgEnd);
-      if (coverCache.size > 300) {
-        const firstKey = coverCache.keys().next().value;
-        coverCache.delete(firstKey);
-      }
-      coverCache.set(cacheKey, fallbackUrl);
+      const safeTitle = String(title || "MSMI TRACK").trim();
+      const safeSub = String(subtitle || "MSMI MUSIC").trim();
 
-      // Upgrade asynchronously with HTML5 Canvas-composited logo + song name
-      loadGoldenTrebleImage().then((logoImg) => {
-        try {
-          const canvasUrl = renderSongCoverOnCanvas(cleanTitle, cleanSub, bgStart, bgEnd, logoImg);
-          if (canvasUrl && canvasUrl.startsWith("data:image/")) {
-            coverCache.set(cacheKey, canvasUrl);
-            state.tracks.forEach((tr) => {
-              if (tr && tr.cover === fallbackUrl) {
-                tr.cover = canvasUrl;
-              }
-            });
-            scheduleRenderTick();
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 400;
+        canvas.height = 400;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          const grad = ctx.createLinearGradient(0, 0, 400, 400);
+          grad.addColorStop(0, bgStart);
+          grad.addColorStop(0.55, "#111827");
+          grad.addColorStop(1, bgEnd);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 400, 400);
+
+          // Decorative equalizer ring
+          ctx.strokeStyle = "rgba(255,255,255,0.22)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(200, 152, 74, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = "#ef233c";
+          ctx.beginPath();
+          ctx.arc(200, 152, 26, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(200, 152, 8, 0, Math.PI * 2);
+          ctx.fill();
+
+          // MSMI MUSIC header pill
+          ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+          ctx.beginPath();
+          ctx.roundRect(110, 26, 180, 28, 14);
+          ctx.fill();
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "800 13px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("MSMI MUSIC", 200, 40);
+
+          // Song title rendered cleanly with wrap/ellipsis
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "800 24px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "alphabetic";
+          const words = safeTitle.split(/\s+/);
+          let line1 = "";
+          let line2 = "";
+          for (const w of words) {
+            const test = line1 ? `${line1} ${w}` : w;
+            if (ctx.measureText(test).width <= 340 && !line2) {
+              line1 = test;
+            } else {
+              line2 = line2 ? `${line2} ${w}` : w;
+            }
           }
-        } catch (_) {}
-      }).catch(() => {});
+          if (line2 && ctx.measureText(line2).width > 340) {
+            while (line2.length > 2 && ctx.measureText(`${line2}...`).width > 340) {
+              line2 = line2.slice(0, -1);
+            }
+            line2 = `${line2}...`;
+          }
 
+          if (line2) {
+            ctx.fillText(line1, 200, 276);
+            ctx.fillText(line2, 200, 306);
+          } else {
+            ctx.fillText(line1 || "MSMI TRACK", 200, 290);
+          }
+
+          // Subtitle / source tag
+          ctx.fillStyle = "#fda4af";
+          ctx.font = "700 14px Inter, sans-serif";
+          ctx.fillText(safeSub.slice(0, 30), 200, 344);
+
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+          coverCache.set(cacheKey, dataUrl);
+          return dataUrl;
+        }
+      } catch (_) {}
+
+      const fallbackSvg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+          <rect width="400" height="400" rx="28" fill="#111827" />
+          <circle cx="200" cy="155" r="56" fill="#ef233c" />
+          <text x="200" y="285" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="22" font-weight="800">${escapeSvgText(safeTitle.slice(0, 22))}</text>
+          <text x="200" y="325" text-anchor="middle" fill="#fda4af" font-family="Inter, sans-serif" font-size="15" font-weight="700">MSMI MUSIC</text>
+        </svg>
+      `.trim();
+      const fallbackUrl = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(fallbackSvg);
+      coverCache.set(cacheKey, fallbackUrl);
       return fallbackUrl;
     }
 
@@ -1179,24 +1213,59 @@
       downloads: new Map()
     };
 
-    // Throttled UI render scheduler so rapid events never cause lag
-    let renderTickRaf = null;
-    function scheduleRenderTick() {
-      if (renderTickRaf) return;
-      renderTickRaf = requestAnimationFrame(() => {
-        renderTickRaf = null;
-        try {
-          renderFeaturedAndFullscreen();
-          renderSections();
-          renderQueue();
-        } catch (err) {
-          console.warn("[MSMI MUSIC] Render tick error:", err);
-        }
-      });
+    function setPlaybackError(message) {
+      const errEl = byId("playbackErrorBanner");
+      const textEl = byId("playbackErrorText");
+      if (!errEl) return;
+      if (message) {
+        if (textEl) textEl.textContent = String(message);
+        errEl.classList.remove("hidden");
+        setTextSafe("audioEngineBadge", "UNAVAILABLE");
+      } else {
+        if (textEl) textEl.textContent = "";
+        errEl.classList.add("hidden");
+      }
+    }
+
+    // Automatic Device, Form-Factor & Orientation Detection
+    function detectAndApplyEnvironment() {
+      const w = Number(window.visualViewport?.width || window.innerWidth || document.documentElement.clientWidth || 1024);
+      const h = Number(window.visualViewport?.height || window.innerHeight || document.documentElement.clientHeight || 768);
+      const hasTouch =
+        (typeof navigator !== "undefined" && navigator.maxTouchPoints > 0) ||
+        window.matchMedia("(pointer: coarse)").matches ||
+        "ontouchstart" in window;
+
+      let deviceType = "desktop";
+      if (w < 768 || (hasTouch && Math.min(w, h) < 600)) {
+        deviceType = "phone";
+      } else if (w < 1024 || (hasTouch && w < 1280)) {
+        deviceType = "tablet";
+      }
+
+      const orientation =
+        window.matchMedia("(orientation: portrait)").matches || h >= w
+          ? "portrait"
+          : "landscape";
+
+      const root = document.documentElement;
+      const body = document.body;
+      root.setAttribute("data-device", deviceType);
+      root.setAttribute("data-orientation", orientation);
+      if (body) {
+        body.setAttribute("data-device", deviceType);
+        body.setAttribute("data-orientation", orientation);
+      }
+
+      setTextSafe("deviceOrientationBadge", `${deviceType.toUpperCase()} • ${orientation.toUpperCase()}`);
     }
 
     function updateCatalogBadges() {
-      setTextSafe("allSongsCountBadge", String(state.tracks.length));
+      const totalStr = String(state.tracks.length);
+      setTextSafe("allSongsCountBadge", totalStr);
+      setTextSafe("inlineAllSongsCount", totalStr);
+      setTextSafe("mobileSongsCount", totalStr);
+      setTextSafe("phoneNavSongsCount", totalStr);
       setTextSafe("likedCountBadge", String(state.likedIds.size));
       setTextSafe("localCountBadge", String(state.localIds.size));
       setTextSafe("catalogSelectedCount", String(state.selectedIds.size));
@@ -1220,6 +1289,7 @@
       }
     }
 
+    // IndexedDB Helper for Offline Audio Blobs & Track Metadata
     function openAudioCacheDB() {
       return new Promise((resolve) => {
         if (!("indexedDB" in window)) return resolve(null);
@@ -1242,9 +1312,9 @@
     }
 
     async function saveLocalTrackToIDB(track, fileBlob) {
-      if (!track || !track.id || !(fileBlob instanceof Blob)) return false;
+      if (!track || !track.id || !(fileBlob instanceof Blob)) return;
       const db = await openAudioCacheDB();
-      if (!db) return false;
+      if (!db) return;
       return new Promise((resolve) => {
         try {
           const tx = db.transaction(IDB_STORE_NAME, "readwrite");
@@ -1299,13 +1369,14 @@
               .filter((r) => r && r.id && r.blob instanceof Blob)
               .map((r) => {
                 const url = trackObjectUrl(URL.createObjectURL(r.blob));
+                const titleStr = r.title || "Local Audio Track";
                 return {
                   id: r.id,
-                  title: r.title || "Local Audio Track",
+                  title: titleStr,
                   artist: r.artist || "MSMI MUSIC • Local",
                   artistTags: Array.isArray(r.artistTags) && r.artistTags.length ? r.artistTags : ["MSMI MUSIC"],
                   album: r.album || "MSMI MUSIC",
-                  cover: makeArchiveCoverDataUrl(r.title || "Local Track", "LOCAL • MSMI MUSIC", "#10b981", "#0f172a"),
+                  cover: makeArchiveCoverDataUrl(titleStr, "LOCAL • MSMI MUSIC", "#10b981", "#0f172a"),
                   src: url,
                   source: r.source || "LOCAL FILE",
                   lyrics: Array.isArray(r.lyrics) && r.lyrics.length ? r.lyrics : DEFAULT_LYRICS
@@ -1344,6 +1415,7 @@
       });
     }
 
+    // Real <audio> Element Only
     const audio = new Audio();
     audio.preload = "metadata";
     audio.volume = state.volume;
@@ -1431,19 +1503,6 @@
       }
     }
 
-    function setPlaybackError(message) {
-      const errEl = byId("playbackErrorBanner");
-      if (!errEl) return;
-      if (message) {
-        errEl.textContent = message;
-        errEl.classList.remove("hidden");
-        setTextSafe("audioEngineBadge", "UNAVAILABLE");
-      } else {
-        errEl.textContent = "";
-        errEl.classList.add("hidden");
-      }
-    }
-
     function applyVolumeToAudio() {
       const effectiveVol = state.isMuted ? 0 : state.volume;
       try {
@@ -1489,6 +1548,14 @@
       return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
     }
 
+    function formatSpeedBytes(bytesPerSec) {
+      if (!Number.isFinite(bytesPerSec) || bytesPerSec <= 0) return "0 KB/s";
+      if (bytesPerSec >= 1024 * 1024) {
+        return `${(bytesPerSec / (1024 * 1024)).toFixed(2)} MB/s`;
+      }
+      return `${Math.max(1, Math.round(bytesPerSec / 1024))} KB/s`;
+    }
+
     let progressRafId = null;
     function scheduleProgressUI(currentSec, totalSec) {
       if (progressRafId) cancelAnimationFrame(progressRafId);
@@ -1496,12 +1563,11 @@
         progressRafId = null;
         const hasDuration = Number.isFinite(totalSec) && totalSec > 0;
         const pct = hasDuration ? Math.min(100, Math.max(0, (currentSec / totalSec) * 100)) : 0;
-        const seekEl = byId("seekSlider");
-        const fsSeekEl = byId("fsSeekSlider");
-        const catSeekEl = byId("catSeekSlider");
-        if (seekEl) seekEl.value = String(pct);
-        if (fsSeekEl) fsSeekEl.value = String(pct);
-        if (catSeekEl) catSeekEl.value = String(pct);
+
+        ["seekSlider", "fsSeekSlider", "catSeekSlider"].forEach((id) => {
+          const el = byId(id);
+          if (el) el.value = String(pct);
+        });
 
         const curStr = formatTime(currentSec);
         const totStr = hasDuration ? formatTime(totalSec) : "0:00";
@@ -1594,22 +1660,18 @@
         setTextSafe("featuredArtist", "Archive source: msmimusic_202612");
         setTextSafe("barTitle", "No Archive track yet");
         setTextSafe("barArtist", "Sync msmimusic_202612 or + Upload MP3");
-        setTextSafe("fsTitle", "No Song Loaded");
-        setTextSafe("fsArtist", "MSMI MUSIC");
         setTextSafe("catBarTitle", "No Archive track yet");
         setTextSafe("catBarArtist", "MSMI MUSIC • 5-Col Player");
+        setTextSafe("fsTitle", "No Song Loaded");
+        setTextSafe("fsArtist", "MSMI MUSIC");
         updatePlayingVisualEffects();
         return;
       }
 
-      const fCover = byId("featuredCover");
-      const bCover = byId("barCover");
-      const fsCover = byId("fsCover");
-      const catCover = byId("catBarCover");
-      if (fCover && fCover.src !== track.cover) fCover.src = track.cover;
-      if (bCover && bCover.src !== track.cover) bCover.src = track.cover;
-      if (fsCover && fsCover.src !== track.cover) fsCover.src = track.cover;
-      if (catCover && catCover.src !== track.cover) catCover.src = track.cover;
+      ["featuredCover", "barCover", "fsCover", "catBarCover"].forEach((id) => {
+        const img = byId(id);
+        if (img) img.src = track.cover;
+      });
 
       setTextSafe("featuredTitle", track.title);
       setTextSafe("featuredArtist", `${track.artist} • Tap card for Full Screen`);
@@ -1627,11 +1689,11 @@
       setTextSafe("barTitle", track.title);
       setTextSafe("barArtist", `${track.artist} • Tap for Full Screen`);
 
-      setTextSafe("fsTitle", track.title);
-      setTextSafe("fsArtist", `${track.artist} • ${track.source}`);
-
       setTextSafe("catBarTitle", track.title);
       setTextSafe("catBarArtist", `${track.artist} • ${track.source}`);
+
+      setTextSafe("fsTitle", track.title);
+      setTextSafe("fsArtist", `${track.artist} • ${track.source}`);
 
       updatePlayingVisualEffects();
     }
@@ -1657,18 +1719,18 @@
                     <input type="checkbox" data-select-id="${track.id}" ${selected ? "checked" : ""} class="w-3.5 h-3.5 accent-[#ef233c] rounded cursor-pointer shrink-0" title="Select song" />
                     ${
                       active
-                        ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full ${livePlaying ? "bg-[#ef233c] text-white" : "bg-rose-500/20 text-rose-200"} truncate">${livePlaying ? "♪ PLAYING" : "SELECTED"}</span>`
-                        : `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 truncate">${track.source === "LOCAL FILE" ? "LOCAL" : "ARCHIVE"}</span>`
+                        ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full ${livePlaying ? "bg-[#ef233c] text-white" : "bg-white/95 text-slate-900"} truncate">${livePlaying ? "♪ PLAYING" : "SELECTED"}</span>`
+                        : `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 truncate">${track.source === "LOCAL FILE" ? "LOCAL" : "ARCHIVE"}</span>`
                     }
                   </div>
-                  <button type="button" data-menu-id="${track.id}" class="play-icon-center w-6 h-6 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 text-xs shrink-0" title="Song options (Fav, Play Next, Download, Remove)">⋮</button>
+                  <button type="button" data-menu-id="${track.id}" class="play-icon-center px-1.5 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold shrink-0" title="Song options (Fav, Play Next, Download, Remove)">⋮ Options</button>
                 </div>
 
                 <div class="relative flex items-center mb-2.5">
-                  <img src="${track.cover}" alt="${safeTitle}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover z-10 shadow-md border ${active ? "border-[#ef233c]/80" : "border-white/10"} ${albumAnimClass}" />
-                  <div class="w-16 h-16 sm:w-20 sm:h-20 -ml-5 sm:-ml-6 rounded-full bg-[#070b14] border-2 ${active ? "border-[#ef233c]" : "border-slate-700/80"} flex items-center justify-center vinyl-spin ${spinningClass} shadow-inner">
-                    <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#ef233c] flex items-center justify-center">
-                      <span class="w-2 h-2 rounded-full bg-[#070b14]"></span>
+                  <img src="${track.cover}" alt="${safeTitle}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover z-10 shadow-md border ${active ? "border-[#ef233c]/80" : "border-white/15"} ${albumAnimClass}" />
+                  <div class="w-14 h-14 sm:w-16 sm:h-16 -ml-4 rounded-full bg-[#070b14] border-2 ${active ? "border-[#ef233c]" : "border-slate-700/80"} flex items-center justify-center vinyl-spin ${spinningClass} shadow-inner">
+                    <div class="w-5 h-5 rounded-full bg-[#ef233c] flex items-center justify-center">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#070b14]"></span>
                     </div>
                   </div>
                   <button type="button" data-play-id="${track.id}" class="play-icon-center ml-auto w-9 h-9 rounded-full bg-[#ef233c] hover:bg-rose-500 text-white text-xs font-bold shadow-lg transition shrink-0">
@@ -1681,9 +1743,16 @@
                     <div class="text-xs sm:text-sm font-bold text-white truncate">${safeTitle}</div>
                     <div class="text-[11px] text-slate-400 truncate mt-0.5">${safeArtist}</div>
                   </div>
-                  <button type="button" data-like-id="${track.id}" class="play-icon-center w-7 h-7 text-sm ${liked ? "text-[#ef233c]" : "text-slate-400 hover:text-white"} transition shrink-0" title="Like">
+                  <button type="button" data-like-id="${track.id}" class="play-icon-center w-7 h-7 text-sm ${liked ? "text-[#ef233c]" : "text-slate-300 hover:text-white"} transition shrink-0" title="Like">
                     <span>${liked ? "♥" : "♡"}</span>
                   </button>
+                </div>
+
+                <!-- Direct Quick Options Row on Every Card (Phone & Desktop friendly) -->
+                <div class="grid grid-cols-3 gap-1 mt-2 pt-2 border-t border-slate-800/80 text-[10px] font-bold">
+                  <button type="button" data-next-id="${track.id}" class="py-1 px-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 truncate" title="Add to Play Next">⏭ Next</button>
+                  <button type="button" data-dl-id="${track.id}" class="py-1 px-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 truncate" title="Download song with live speed & %">⬇ Save</button>
+                  <button type="button" data-lrc-id="${track.id}" class="py-1 px-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 truncate" title="Edit or sync lyrics">♪ LRC</button>
                 </div>
               </div>
             `;
@@ -1701,22 +1770,23 @@
           const safeArtist = escapeSvgText(track.artist);
 
           return `
-            <div data-track-id="${track.id}" class="track-card flex items-center gap-2.5 sm:gap-3 bg-[#131d33] hover:bg-[#192642] border ${active ? "border-[#ef233c] ring-1 ring-[#ef233c]/50" : "border-slate-800/90"} ${active ? `playing-album-highlight ${livePlaying ? "" : "paused"}` : ""} rounded-xl p-2.5 transition cursor-pointer">
+            <div data-track-id="${track.id}" class="track-card flex items-center gap-2 sm:gap-2.5 bg-[#131d33] hover:bg-[#192642] border ${active ? "border-[#ef233c] ring-1 ring-[#ef233c]/50" : "border-slate-800/90"} ${active ? `playing-album-highlight ${livePlaying ? "" : "paused"}` : ""} rounded-xl p-2 sm:p-2.5 transition cursor-pointer">
               <input type="checkbox" data-select-id="${track.id}" ${selected ? "checked" : ""} class="w-3.5 h-3.5 accent-[#ef233c] rounded cursor-pointer shrink-0" title="Select song" />
-              <img src="${track.cover}" alt="${safeTitle}" class="w-11 h-11 rounded-lg object-cover shrink-0 border ${active ? "border-[#ef233c]" : "border-white/10"} album-live-zoom ${livePlaying ? "" : "paused"}" />
+              <img src="${track.cover}" alt="${safeTitle}" class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg object-cover shrink-0 border ${active ? "border-[#ef233c]" : "border-white/15"} album-live-zoom ${livePlaying ? "" : "paused"}" />
               <div class="min-w-0 flex-1">
                 <div class="text-xs sm:text-sm font-bold text-white truncate">${safeTitle}</div>
                 <div class="text-[11px] text-slate-400 truncate">${safeArtist}</div>
               </div>
               ${
                 livePlaying
-                  ? `<div class="flex items-end gap-0.5 h-3.5 px-1.5"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></div>`
+                  ? `<div class="hidden sm:flex items-end gap-0.5 h-3.5 px-1"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></div>`
                   : ""
               }
-              <button type="button" data-like-id="${track.id}" class="play-icon-center w-8 h-8 text-sm ${liked ? "text-[#ef233c]" : "text-slate-400 hover:text-white"} shrink-0">
+              <button type="button" data-like-id="${track.id}" class="play-icon-center w-7 h-7 sm:w-8 sm:h-8 text-sm ${liked ? "text-[#ef233c]" : "text-slate-300 hover:text-white"} shrink-0" title="Like">
                 <span>${liked ? "♥" : "♡"}</span>
               </button>
-              <button type="button" data-menu-id="${track.id}" class="play-icon-center w-7 h-7 rounded-lg bg-slate-800/80 text-slate-300 text-xs shrink-0" title="Song options">⋮</button>
+              <button type="button" data-dl-id="${track.id}" class="play-icon-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs shrink-0" title="Download">⬇</button>
+              <button type="button" data-menu-id="${track.id}" class="play-icon-center w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs shrink-0" title="Song options">⋮</button>
               <button type="button" data-play-id="${track.id}" class="play-icon-center w-8 h-8 rounded-full bg-[#ef233c] text-white text-xs font-bold shrink-0">
                 <span>${livePlaying ? "⏸" : "▶"}</span>
               </button>
@@ -1759,7 +1829,7 @@
             longPressTriggered = false;
             return;
           }
-          if (e.target.closest("[data-like-id]") || e.target.closest("[data-menu-id]") || e.target.closest("[data-select-id]")) {
+          if (e.target.closest("button") || e.target.closest("input")) {
             return;
           }
           if (!id) return;
@@ -1797,8 +1867,37 @@
           toggleLike(btn.getAttribute("data-like-id"));
         });
       });
+
+      rootEl.querySelectorAll("[data-next-id]").forEach((btn) => {
+        onSafe(btn, "click", (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute("data-next-id");
+          const track = state.tracks.find((t) => t.id === id);
+          if (!id || !track) return;
+          state.playNextQueueIds = [id, ...state.playNextQueueIds.filter((x) => x !== id)];
+          renderQueue();
+          showToast(`"${track.title}" queued to Play Next`);
+        });
+      });
+
+      rootEl.querySelectorAll("[data-dl-id]").forEach((btn) => {
+        onSafe(btn, "click", (e) => {
+          e.stopPropagation();
+          const tr = state.tracks.find((x) => x.id === btn.getAttribute("data-dl-id"));
+          if (tr) downloadSingleTrack(tr);
+        });
+      });
+
+      rootEl.querySelectorAll("[data-lrc-id]").forEach((btn) => {
+        onSafe(btn, "click", (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute("data-lrc-id");
+          if (id) openLyricsEditorForTrack(id);
+        });
+      });
     }
 
+    // Long-Press / Context Menu Logic
     function openSongContextMenu(trackId, clientX, clientY) {
       const menu = byId("songContextMenu");
       const track = state.tracks.find((t) => t.id === trackId);
@@ -1812,8 +1911,8 @@
       setTextSafe("ctxSelectToggleBtn", isSel ? "☑ Unselect Song" : "☐ Select for Batch");
 
       menu.classList.remove("hidden");
-      const w = 212;
-      const h = 285;
+      const w = 224;
+      const h = 290;
       const left = Math.max(8, Math.min(window.innerWidth - w - 8, Number(clientX) || 24));
       const top = Math.max(8, Math.min(window.innerHeight - h - 8, Number(clientY) || 80));
       menu.style.left = `${left}px`;
@@ -1885,6 +1984,7 @@
       if (id) removeTrackById(id);
     });
 
+    // Remove Song Option
     async function removeTrackById(trackId) {
       if (!trackId) return;
       const idx = state.tracks.findIndex((t) => t.id === trackId);
@@ -1922,81 +2022,61 @@
       showToast(`Removed "${removed.title || "song"}"`);
     }
 
-    // Download Status HUD with Speed & Completion Percentage + Offline Blob Caching
-    function formatSpeedBytes(bytesPerSec) {
-      const bps = Math.max(0, Number(bytesPerSec) || 0);
-      if (bps >= 1024 * 1024) return `${(bps / (1024 * 1024)).toFixed(2)} MB/s`;
-      if (bps >= 1024) return `${(bps / 1024).toFixed(1)} KB/s`;
-      return `${Math.round(bps)} B/s`;
-    }
-
-    let downloadHudRaf = null;
+    // Live Download Status HUD with Completion Percentage & Speed
     function renderDownloadStatusHud() {
-      if (downloadHudRaf) return;
-      downloadHudRaf = requestAnimationFrame(() => {
-        downloadHudRaf = null;
-        const hud = byId("downloadStatusHud");
-        const listEl = byId("downloadStatusList");
-        if (!hud || !listEl) return;
+      const hud = byId("downloadStatusHud");
+      const listEl = byId("downloadStatusList");
+      if (!hud || !listEl) return;
 
-        const entries = [...state.downloads.values()];
-        if (!entries.length) {
-          hud.classList.add("hidden");
-          listEl.innerHTML = "";
-          return;
-        }
+      const entries = [...state.downloads.values()];
+      if (!entries.length) {
+        hud.classList.add("hidden");
+        listEl.innerHTML = "";
+        return;
+      }
 
-        hud.classList.remove("hidden");
-        listEl.innerHTML = entries
-          .slice(-6)
-          .reverse()
-          .map((item) => {
-            const pct = Math.max(0, Math.min(100, Math.round(item.percent || 0)));
-            const isDone = item.status === "Done" || item.status === "Saved Offline";
-            const badgeTone = isDone
-              ? "text-emerald-300 bg-emerald-500/15"
-              : item.status === "Fallback"
-              ? "text-amber-300 bg-amber-500/15"
-              : "text-rose-200 bg-rose-500/20";
+      hud.classList.remove("hidden");
+      listEl.innerHTML = entries
+        .map((item) => {
+          const pct = Math.max(0, Math.min(100, Number(item.percent || 0)));
+          const statusColor =
+            item.status === "Done"
+              ? "text-emerald-300"
+              : item.status === "Error"
+              ? "text-rose-400"
+              : "text-amber-300";
 
-            return `
-              <div class="bg-[#131d33] border border-slate-800 rounded-xl p-2 space-y-1">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold text-white truncate">${escapeSvgText(item.title)}</span>
-                  <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${badgeTone} shrink-0">${pct}%</span>
-                </div>
-                <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                  <div class="h-full bg-[#ef233c] transition-all duration-150" style="width: ${pct}%"></div>
-                </div>
-                <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                  <span>${escapeSvgText(item.status)}</span>
-                  <span>${escapeSvgText(item.speedText || "0 KB/s")}</span>
-                </div>
+          return `
+            <div class="bg-[#131d33] border border-slate-800 rounded-xl p-2 space-y-1">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="font-bold text-white truncate">${escapeSvgText(item.title)}</span>
+                <span class="font-mono font-extrabold ${statusColor} shrink-0">${pct.toFixed(0)}%</span>
               </div>
-            `;
-          })
-          .join("");
-      });
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-[#ef233c] to-emerald-400 transition-all duration-150" style="width: ${pct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                <span>${item.speedText || "0 KB/s"}</span>
+                <span>${item.status || "Downloading"}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
     }
 
-    onSafe("clearFinishedDownloadsBtn", "click", () => {
-      for (const [key, val] of state.downloads.entries()) {
-        if (val.status === "Done" || val.status === "Saved Offline" || val.status === "Fallback") {
-          state.downloads.delete(key);
-        }
-      }
-      renderDownloadStatusHud();
-    });
-
-    function triggerAnchorDownload(href, filename) {
+    function triggerBrowserSaveFromBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = href;
+      a.href = url;
       a.download = filename;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
+      a.rel = "noopener";
       document.body.appendChild(a);
       a.click();
       a.remove();
+      setTimeout(() => {
+        try { URL.revokeObjectURL(url); } catch (_) {}
+      }, 3000);
     }
 
     async function downloadSingleTrack(track) {
@@ -2013,104 +2093,108 @@
       const safeBase = String(track.title || "msmi-song")
         .replace(/[\\/:*?"<>|]+/g, "_")
         .trim() || "msmi-song";
-      const outFilename = `${safeBase}${ext}`;
+      const outName = `${safeBase}${ext}`;
+      const dlKey = `${track.id}-${Date.now()}`;
 
-      const entry = {
-        id: track.id,
+      state.downloads.set(dlKey, {
         title: track.title,
-        percent: downloadUrl.startsWith("blob:") ? 100 : 2,
-        speedText: downloadUrl.startsWith("blob:") ? "Local" : "0 KB/s",
+        percent: 2,
+        speedText: "Starting...",
         status: "Downloading"
-      };
-      state.downloads.set(track.id, entry);
+      });
       renderDownloadStatusHud();
 
-      if (downloadUrl.startsWith("blob:")) {
-        try {
-          triggerAnchorDownload(downloadUrl, outFilename);
-          entry.percent = 100;
-          entry.status = "Saved Offline";
-          entry.speedText = "Instant";
-          renderDownloadStatusHud();
-          showToast(`Saved "${track.title}"`);
-        } catch (_) {
-          entry.status = "Fallback";
-          renderDownloadStatusHud();
-        }
-        return;
-      }
-
       try {
-        const res = await fetch(downloadUrl, { mode: "cors" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const res = await fetch(downloadUrl);
+        if (!res.ok) throw new Error("HTTP error");
 
         const contentLength = Number(res.headers.get("content-length") || 0);
-        if (!res.body || typeof res.body.getReader !== "function") {
-          const blob = await res.blob();
-          await saveLocalTrackToIDB(track, blob);
-          const blobUrl = trackObjectUrl(URL.createObjectURL(blob));
-          triggerAnchorDownload(blobUrl, outFilename);
-          entry.percent = 100;
-          entry.status = "Saved Offline";
-          entry.speedText = formatSpeedBytes(blob.size);
+        if (res.body && typeof res.body.getReader === "function") {
+          const reader = res.body.getReader();
+          const chunks = [];
+          let received = 0;
+          const startTime = performance.now();
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (value) {
+              chunks.push(value);
+              received += value.length;
+              const elapsedSec = Math.max(0.05, (performance.now() - startTime) / 1000);
+              const speedBps = received / elapsedSec;
+              const pct =
+                contentLength > 0
+                  ? Math.min(99, (received / contentLength) * 100)
+                  : Math.min(95, Math.round((received / (512 * 1024)) * 20));
+
+              state.downloads.set(dlKey, {
+                title: track.title,
+                percent: pct,
+                speedText: formatSpeedBytes(speedBps),
+                status: contentLength > 0 ? `${(received / 1048576).toFixed(1)}MB` : `${Math.round(received / 1024)}KB`
+              });
+              renderDownloadStatusHud();
+            }
+          }
+
+          const blob = new Blob(chunks, { type: res.headers.get("content-type") || "audio/mpeg" });
+          const totalElapsed = Math.max(0.05, (performance.now() - startTime) / 1000);
+          triggerBrowserSaveFromBlob(blob, outName);
+
+          state.downloads.set(dlKey, {
+            title: track.title,
+            percent: 100,
+            speedText: formatSpeedBytes(blob.size / totalElapsed),
+            status: "Done"
+          });
           renderDownloadStatusHud();
           showToast(`Downloaded "${track.title}" (100%)`);
           return;
         }
 
-        const reader = res.body.getReader();
-        const chunks = [];
-        let received = 0;
-        let lastUiTime = performance.now();
-        const startTime = performance.now();
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          if (value && value.byteLength) {
-            chunks.push(value);
-            received += value.byteLength;
-          }
-          const now = performance.now();
-          if (now - lastUiTime >= 110) {
-            const elapsedSec = Math.max(0.05, (now - startTime) / 1000);
-            entry.speedText = formatSpeedBytes(received / elapsedSec);
-            entry.percent = contentLength > 0
-              ? Math.min(99, Math.round((received / contentLength) * 100))
-              : Math.min(95, entry.percent + 7);
-            renderDownloadStatusHud();
-            lastUiTime = now;
-          }
-        }
-
-        const finalBlob = new Blob(chunks, { type: res.headers.get("content-type") || "audio/mpeg" });
-        await saveLocalTrackToIDB(track, finalBlob);
-        const blobUrl = trackObjectUrl(URL.createObjectURL(finalBlob));
-        triggerAnchorDownload(blobUrl, outFilename);
-
-        const totalSec = Math.max(0.05, (performance.now() - startTime) / 1000);
-        entry.percent = 100;
-        entry.speedText = formatSpeedBytes(finalBlob.size / totalSec);
-        entry.status = "Saved Offline";
+        const blob = await res.blob();
+        triggerBrowserSaveFromBlob(blob, outName);
+        state.downloads.set(dlKey, {
+          title: track.title,
+          percent: 100,
+          speedText: `${Math.max(1, Math.round(blob.size / 1024))} KB`,
+          status: "Done"
+        });
         renderDownloadStatusHud();
-        showToast(`Downloaded "${track.title}" • Saved Offline`);
+        showToast(`Downloaded "${track.title}" (100%)`);
       } catch (_) {
+        // Fallback direct browser download when CORS blocks streaming body read
         try {
-          triggerAnchorDownload(downloadUrl, outFilename);
-          entry.percent = 100;
-          entry.status = "Fallback";
-          entry.speedText = "Direct";
-          renderDownloadStatusHud();
-          showToast(`Started direct download for "${track.title}"`);
-        } catch (__) {
-          window.open(downloadUrl, "_blank", "noopener,noreferrer");
-          entry.percent = 100;
-          entry.status = "Fallback";
-          entry.speedText = "Browser";
-          renderDownloadStatusHud();
-        }
+          const a = document.createElement("a");
+          a.href = downloadUrl;
+          a.download = outName;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } catch (_) {}
+
+        state.downloads.set(dlKey, {
+          title: track.title,
+          percent: 100,
+          speedText: "Direct Link",
+          status: "Done"
+        });
+        renderDownloadStatusHud();
+        showToast(`Started download for "${track.title}"`);
       }
     }
+
+    onSafe("clearFinishedDownloadsBtn", "click", () => {
+      for (const [k, v] of state.downloads.entries()) {
+        if (v.status === "Done" || v.status === "Error") {
+          state.downloads.delete(k);
+        }
+      }
+      renderDownloadStatusHud();
+    });
 
     function exportM3UPlaylist(trackList, playlistName = "msmi_music_202612_playlist.m3u") {
       const valid = (Array.isArray(trackList) ? trackList : []).filter((t) => t && t.src && !t.src.startsWith("blob:"));
@@ -2118,16 +2202,7 @@
       const lines = ["#EXTM3U", ...valid.flatMap((t) => [`#EXTINF:-1,${t.artist} - ${t.title}`, t.src])];
       try {
         const blob = new Blob([lines.join("\n")], { type: "audio/x-mpegurl;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = playlistName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => {
-          try { URL.revokeObjectURL(url); } catch (_) {}
-        }, 2000);
+        triggerBrowserSaveFromBlob(blob, playlistName);
       } catch (_) {}
     }
 
@@ -2142,10 +2217,11 @@
       }
       showToast(`Downloading ${list.length} ${label}...`);
       list.forEach((tr, index) => {
-        setTimeout(() => downloadSingleTrack(tr), index * 280);
+        setTimeout(() => downloadSingleTrack(tr), index * 320);
       });
     }
 
+    // Full-Screen 5-Column Catalog Overlay (No Sidebars, Includes Bottom Player & Lyrics)
     function setFullCatalogModalOpen(open) {
       const modal = byId("fullCatalogModal");
       if (!modal) return;
@@ -2197,14 +2273,14 @@
                 <input type="checkbox" data-cat-select="${track.id}" ${selected ? "checked" : ""} class="w-4 h-4 accent-[#ef233c] rounded cursor-pointer" title="Select song" />
                 ${
                   active
-                    ? `<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full ${livePlaying ? "bg-[#ef233c] text-white" : "bg-rose-500/20 text-rose-200"}">${livePlaying ? "♪ PLAYING" : "ACTIVE"}</span>`
-                    : `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">${track.source === "LOCAL FILE" ? "LOCAL" : "ARCHIVE"}</span>`
+                    ? `<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full ${livePlaying ? "bg-[#ef233c] text-white" : "bg-white/95 text-slate-900"}">${livePlaying ? "♪ PLAYING" : "ACTIVE"}</span>`
+                    : `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${track.source === "LOCAL FILE" ? "LOCAL" : "ARCHIVE"}</span>`
                 }
-                <button type="button" data-cat-menu="${track.id}" class="play-icon-center w-6 h-6 rounded-lg bg-slate-800 text-slate-300 text-xs" title="More options">⋮</button>
+                <button type="button" data-cat-menu="${track.id}" class="play-icon-center w-6 h-6 rounded-lg bg-slate-800 text-slate-200 text-xs" title="More options">⋮</button>
               </div>
 
               <div class="relative flex items-center justify-center my-0.5">
-                <img src="${track.cover}" alt="${safeTitle}" class="w-24 h-24 rounded-xl object-cover border ${active ? "border-[#ef233c]" : "border-white/10"} album-live-zoom ${livePlaying ? "" : "paused"}" />
+                <img src="${track.cover}" alt="${safeTitle}" class="w-24 h-24 rounded-xl object-cover border ${active ? "border-[#ef233c]" : "border-white/15"} album-live-zoom ${livePlaying ? "" : "paused"}" />
                 ${
                   livePlaying
                     ? `<div class="absolute bottom-1 right-2 flex items-end gap-0.5 h-3.5 bg-[#070b14]/85 px-1.5 py-0.5 rounded-full"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></div>`
@@ -2340,7 +2416,7 @@
           matches = matches.filter((t) => state.likedIds.has(t.id));
         } else if (state.activeNav === "local") {
           matches = matches.filter((t) => state.localIds.has(t.id));
-        } else if (state.activeNav === "all") {
+        } else if (state.activeNav === "all" || state.activeNav === "songs") {
           matches = [...state.tracks];
         }
 
@@ -2359,7 +2435,7 @@
 
         const labelParts = [];
         if (hasArtistFilter) labelParts.push(state.selectedArtist);
-        if (state.activeNav === "all") labelParts.push("All Songs");
+        if (state.activeNav === "all" || state.activeNav === "songs") labelParts.push("All Songs");
         if (state.activeNav === "liked") labelParts.push("Liked Songs");
         if (state.activeNav === "local") labelParts.push("Local Files");
         if (q) labelParts.push(`"${escapeSvgText(state.searchQuery.trim())}"`);
@@ -2389,10 +2465,12 @@
 
       const recentEl = byId("recentlyPlayedContainer");
       const randomEl = byId("randomPicksContainer");
+      const allSongsEl = byId("phoneAllSongsContainer");
       if (!recentEl || !randomEl) return;
 
       recentEl.className = layoutClasses;
       randomEl.className = layoutClasses;
+      if (allSongsEl) allSongsEl.className = layoutClasses;
 
       const recentTracks = state.recentlyPlayedIds
         .map((id) => state.tracks.find((t) => t.id === id))
@@ -2401,8 +2479,8 @@
 
       if (!recentTracks.length) {
         recentEl.innerHTML = `
-          <div class="col-span-full bg-[#131d33] border border-slate-800 rounded-xl p-3.5 text-center text-xs text-slate-400">
-            No recently played songs yet. Tap a song from msmimusic_202612 or add local MP3s.
+          <div class="col-span-full bg-[#131d33] border border-slate-800 rounded-xl p-3 text-center text-xs text-slate-400">
+            No recently played songs yet. Tap any song below to play from msmimusic_202612 or upload local MP3s.
           </div>
         `;
       } else {
@@ -2428,12 +2506,25 @@
       if (!randomTracks.length) {
         randomEl.innerHTML = `
           <div class="col-span-full bg-[#131d33] border border-slate-800 rounded-xl p-4 text-center text-xs text-slate-400">
-            Loading tracks from archive item <span class="font-mono text-rose-300">msmimusic_202612</span>... Or tap <span class="text-white font-semibold">+ Upload MP3</span> to play local files.
+            Loading tracks from archive item <span class="font-mono text-rose-300">msmimusic_202612</span>... Or tap <span class="text-white font-semibold">+ MP3</span> to play local files.
           </div>
         `;
       } else {
         randomEl.innerHTML = buildTrackCardsHtml(randomTracks);
         bindTrackContainerEvents(randomEl);
+      }
+
+      if (allSongsEl) {
+        if (!state.tracks.length) {
+          allSongsEl.innerHTML = `
+            <div class="col-span-full bg-[#131d33] border border-slate-800 rounded-xl p-4 text-center text-xs text-slate-400">
+              Syncing song list from <span class="font-mono text-rose-300">msmimusic_202612</span>...
+            </div>
+          `;
+        } else {
+          allSongsEl.innerHTML = buildTrackCardsHtml(state.tracks);
+          bindTrackContainerEvents(allSongsEl);
+        }
       }
 
       renderFullCatalogGrid();
@@ -2488,11 +2579,11 @@
       if (sInp) sInp.value = "";
       byId("clearSearchBtn")?.classList.add("hidden");
       setTextSafe("stageTitle", "MSMI MUSIC");
-      document.querySelectorAll(".nav-btn").forEach((b, idx) => {
-        b.className =
-          idx === 0
-            ? "nav-btn flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#ef233c] text-white transition shrink-0"
-            : "nav-btn flex items-center justify-between gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800/70 transition shrink-0";
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        const isHome = b.getAttribute("data-nav") === "home";
+        b.className = isHome
+          ? "nav-btn flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#ef233c] text-white transition shrink-0"
+          : "nav-btn flex items-center justify-between gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800/70 transition shrink-0";
       });
       renderPopularArtists();
       renderSections();
@@ -2549,6 +2640,7 @@
       });
     }
 
+    // Enhanced Lyrics Parsing & Sync System
     function parseLyricsInputText(rawText) {
       const lines = String(rawText || "")
         .split(/\r?\n/)
@@ -2609,7 +2701,7 @@
       setTextSafe("catOneLineLyricText", `♪ ${firstText}`);
       setTextSafe("fsLiveLyricBox", `♪ ${firstText}`);
 
-      const linesHtml = state.activeLyrics
+      const rowsHtml = state.activeLyrics
         .map(
           (line, i) => `
             <div data-lyric-idx="${i}" data-lyric-time="${line.time}" class="lyric-line text-xs text-slate-400 hover:text-slate-200 cursor-pointer py-0.5 px-2 rounded flex items-center justify-between gap-2">
@@ -2620,11 +2712,9 @@
         )
         .join("");
 
-      if (box) box.innerHTML = linesHtml;
-      if (catBox) catBox.innerHTML = linesHtml;
-
       [box, catBox].forEach((container) => {
         if (!container) return;
+        container.innerHTML = rowsHtml;
         container.querySelectorAll(".lyric-line").forEach((el) => {
           onSafe(el, "click", (e) => {
             e.stopPropagation();
@@ -2654,9 +2744,10 @@
       if (idx === state.activeLyricIdx && !forceScroll) return;
       state.activeLyricIdx = idx;
 
-      [byId("lyricsScrollBox"), byId("catLyricsScrollBox")].forEach((container) => {
-        if (!container) return;
-        const allLines = container.querySelectorAll(".lyric-line");
+      ["lyricsScrollBox", "catLyricsScrollBox"].forEach((boxId) => {
+        const box = byId(boxId);
+        if (!box) return;
+        const allLines = box.querySelectorAll(".lyric-line");
         allLines.forEach((lineEl, i) => {
           lineEl.classList.toggle("active-lyric", i === idx);
           lineEl.classList.toggle("text-slate-400", i !== idx);
@@ -2664,14 +2755,14 @@
 
         const activeEl = allLines[idx];
         if (activeEl && (state.lyricsExpanded || forceScroll)) {
-          const targetTop = activeEl.offsetTop - container.clientHeight / 2 + activeEl.clientHeight / 2;
+          const targetTop = activeEl.offsetTop - box.clientHeight / 2 + activeEl.clientHeight / 2;
           try {
-            container.scrollTo({
+            box.scrollTo({
               top: Math.max(0, targetTop),
               behavior: "smooth"
             });
           } catch (_) {
-            container.scrollTop = Math.max(0, targetTop);
+            box.scrollTop = Math.max(0, targetTop);
           }
         }
       });
@@ -2679,10 +2770,10 @@
 
     function toggleLyricsDockExpanded() {
       state.lyricsExpanded = !state.lyricsExpanded;
-      const dock = byId("lyricsDockBar");
-      const catDock = byId("catLyricsDockBar");
-      if (dock) dock.classList.toggle("expanded", state.lyricsExpanded);
-      if (catDock) catDock.classList.toggle("expanded", state.lyricsExpanded);
+      ["lyricsDockBar", "catLyricsDockBar"].forEach((dockId) => {
+        const dock = byId(dockId);
+        if (dock) dock.classList.toggle("expanded", state.lyricsExpanded);
+      });
       const hint = state.lyricsExpanded ? "Collapse ▾" : "Expand ▴";
       setTextSafe("lyricsExpandHint", hint);
       setTextSafe("catLyricsExpandHint", hint);
@@ -2804,59 +2895,17 @@
 
     async function resolvePlayableAudioSource(track) {
       if (!track) return "";
+      if (track.src) return track.src;
       const offlineUrl = await getOfflineBlobUrl(track.id);
       if (offlineUrl) {
         track.src = offlineUrl;
         return offlineUrl;
       }
-      if (track.src) return track.src;
       return "";
     }
 
-    function waitForAudioCanPlay(targetSrc, timeoutMs = 4500) {
-      return new Promise((resolve) => {
-        if (!targetSrc) return resolve(false);
-        let settled = false;
-        const timer = setTimeout(() => {
-          if (!settled) {
-            settled = true;
-            cleanup();
-            resolve(true);
-          }
-        }, timeoutMs);
-
-        function onReady() {
-          if (!settled) {
-            settled = true;
-            cleanup();
-            resolve(true);
-          }
-        }
-        function onFail() {
-          if (!settled) {
-            settled = true;
-            cleanup();
-            resolve(false);
-          }
-        }
-        function cleanup() {
-          clearTimeout(timer);
-          audio.removeEventListener("canplay", onReady);
-          audio.removeEventListener("loadeddata", onReady);
-          audio.removeEventListener("error", onFail);
-        }
-
-        audio.addEventListener("canplay", onReady, { once: true });
-        audio.addEventListener("loadeddata", onReady, { once: true });
-        audio.addEventListener("error", onFail, { once: true });
-      });
-    }
-
-    let playRequestSeq = 0;
-
-    async function startPlaybackForTrack(track, autoAdvanceCount = 0) {
+    async function startPlaybackForTrack(track) {
       if (!track) return;
-      const reqId = ++playRequestSeq;
 
       state.currentTrackId = track.id;
       state.playNextQueueIds = state.playNextQueueIds.filter((id) => id !== track.id);
@@ -2865,8 +2914,6 @@
       renderLyricsLines(track.lyrics || DEFAULT_LYRICS);
 
       const playableSrc = await resolvePlayableAudioSource(track);
-      if (reqId !== playRequestSeq) return;
-
       if (!playableSrc) {
         state.isPlaying = false;
         try { audio.pause(); } catch (_) {}
@@ -2880,54 +2927,31 @@
       }
 
       try {
-        audio.pause();
         audio.src = playableSrc;
         audio.load();
         audio.playbackRate = state.playbackRate;
+        audio.currentTime = 0;
       } catch (_) {}
 
       applyVolumeToAudio();
       connectHtmlAudioToDSP(track);
-      setTextSafe("audioEngineBadge", "BUFFERING");
-      renderFeaturedAndFullscreen();
-      renderSections();
-      renderQueue();
-
-      const ready = await waitForAudioCanPlay(playableSrc, 4000);
-      if (reqId !== playRequestSeq) return;
-
-      if (!ready) {
-        const offlineUrl = await getOfflineBlobUrl(track.id);
-        if (offlineUrl && offlineUrl !== playableSrc) {
-          track.src = offlineUrl;
-          return startPlaybackForTrack(track, autoAdvanceCount);
-        }
-      }
+      setTextSafe("audioEngineBadge", "STREAMING");
 
       try {
         await audio.play();
-        if (reqId !== playRequestSeq) return;
         state.isPlaying = true;
         setPlaybackError("");
-        setTextSafe("audioEngineBadge", "PLAYING");
-        fetchSyncedLyricsForTrack(track);
       } catch (_) {
-        if (reqId !== playRequestSeq) return;
         state.isPlaying = false;
-        if (state.playAllSequential && autoAdvanceCount < Math.min(4, state.tracks.length - 1)) {
-          const idx = state.tracks.findIndex((t) => t.id === track.id);
-          const nextTr = state.tracks[(idx + 1) % state.tracks.length];
-          if (nextTr && nextTr.id !== track.id) {
-            return startPlaybackForTrack(nextTr, autoAdvanceCount + 1);
-          }
-        }
-        const msg = "Unable to play this stream — Tap Play, try another song, or + Upload MP3";
+        const msg = "Playback blocked or stream unavailable — Tap Retry or + Upload MP3";
         setPlaybackError(msg);
         showToast(msg);
       }
 
       renderFeaturedAndFullscreen();
       renderSections();
+      renderQueue();
+      fetchSyncedLyricsForTrack(track);
     }
 
     function playTrackById(trackId) {
@@ -2938,7 +2962,7 @@
     async function togglePlayPause() {
       const track = getCurrentTrack();
       if (!track) {
-        showToast("Syncing msmimusic_202612... or tap + Upload MP3");
+        showToast("Syncing msmimusic_202612... or tap + MP3");
         return;
       }
 
@@ -2976,10 +3000,9 @@
         await audio.play();
         state.isPlaying = true;
         setPlaybackError("");
-        setTextSafe("audioEngineBadge", "PLAYING");
       } catch (_) {
         state.isPlaying = false;
-        const msg = "Playback blocked or stream unavailable — Tap another song or + Upload MP3";
+        const msg = "Playback unavailable — Tap Retry or + Upload MP3";
         setPlaybackError(msg);
         showToast(msg);
       }
@@ -3101,16 +3124,15 @@
         if (!state.tracks.some((t) => t.id === trackId)) {
           const cleanTitle = (file.title || normalizedName.replace(/\.[^.]+$/, ""))
             .replace(/[_-]+/g, " ")
-            .trim();
-          const artistLabel = (file.creator || data?.metadata?.creator || "MSMI MUSIC").toString().trim();
-          const titleFinal = cleanTitle || `MSMI Track ${idx + 1}`;
+            .trim() || `MSMI Track ${idx + 1}`;
+          const artistLabel = (file.creator || data?.metadata?.creator || "MSMI MUSIC").toString().trim() || "MSMI MUSIC";
           state.tracks.push({
             id: trackId,
-            title: titleFinal,
-            artist: artistLabel || "MSMI MUSIC",
+            title: cleanTitle,
+            artist: artistLabel,
             artistTags: ["MSMI MUSIC", artistLabel],
             album: "MSMI MUSIC",
-            cover: makeArchiveCoverDataUrl(titleFinal, ARCHIVE_IDENTIFIER, "#1e293b", "#070b14"),
+            cover: makeArchiveCoverDataUrl(cleanTitle, ARCHIVE_IDENTIFIER, "#ef233c", "#0f172a"),
             src: buildArchiveDownloadUrl(normalizedName),
             source: ARCHIVE_IDENTIFIER,
             lyrics: DEFAULT_LYRICS
@@ -3195,16 +3217,15 @@
         const cleanName = String(file.name || "Local Audio Track")
           .replace(/\.[^.]+$/, "")
           .replace(/[_-]+/g, " ")
-          .trim();
-        const titleFinal = cleanName || "Local Audio Track";
+          .trim() || "Local Audio Track";
         const id = `local-${Date.now()}-${i}-${file.name}`;
         const newTrack = {
           id,
-          title: titleFinal,
+          title: cleanName,
           artist: "MSMI MUSIC • Local",
           artistTags: ["MSMI MUSIC"],
           album: "MSMI MUSIC",
-          cover: makeArchiveCoverDataUrl(titleFinal, "LOCAL • MSMI MUSIC", "#065f46", "#070b14"),
+          cover: makeArchiveCoverDataUrl(cleanName, "LOCAL • MSMI MUSIC", "#10b981", "#0f172a"),
           src: objectUrl,
           source: "LOCAL FILE",
           lyrics: DEFAULT_LYRICS
@@ -3233,6 +3254,7 @@
       }
     }
 
+    // Real HTML5 <audio> Events
     onSafe(audio, "timeupdate", () => {
       if (!audio.duration) return;
       scheduleProgressUI(audio.currentTime, audio.duration);
@@ -3262,12 +3284,13 @@
 
     onSafe(audio, "error", () => {
       state.isPlaying = false;
-      const msg = "Archive stream unavailable — Sync msmimusic_202612 or + Upload MP3";
+      const msg = "Archive stream unavailable — Tap Retry or + Upload MP3";
       setPlaybackError(msg);
       renderFeaturedAndFullscreen();
       renderSections();
     });
 
+    // Seek & Volume
     function handleSeekInput(val) {
       const pct = Number(val);
       if (audio.duration && Number.isFinite(audio.duration)) {
@@ -3303,14 +3326,16 @@
       showToast(state.isMuted ? "Sound muted" : `Volume ${Math.round(state.volume * 100)}%`);
     });
 
+    // Tap/Touch Lyrics Bars to Expand/Collapse
     onSafe("lyricsDockBar", "click", toggleLyricsDockExpanded);
-    onSafe("catLyricsDockBar", "click", toggleLyricsDockExpanded);
     onSafe("lyricsDockBar", "keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         toggleLyricsDockExpanded();
       }
     });
+
+    onSafe("catLyricsDockBar", "click", toggleLyricsDockExpanded);
     onSafe("catLyricsDockBar", "keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
@@ -3318,6 +3343,7 @@
       }
     });
 
+    // Full-Screen Now Playing Open/Close
     function setFullscreenModalOpen(open) {
       const modal = byId("fullscreenPlayerModal");
       if (!modal) return;
@@ -3331,13 +3357,14 @@
     }
 
     onSafe("featuredCardSection", "click", (e) => {
-      if (e.target.closest("#featuredActionGroup")) return;
+      if (e.target.closest("#featuredActionGroup") || e.target.closest("#playbackErrorBanner")) return;
       setFullscreenModalOpen(true);
     });
     onSafe("barOpenFullscreenZone", "click", () => setFullscreenModalOpen(true));
     onSafe("openFullscreenBtn", "click", () => setFullscreenModalOpen(true));
     onSafe("closeFullscreenBtn", "click", () => setFullscreenModalOpen(false));
 
+    // Full-Screen 5-Column Catalog Open/Close & Batch Controls
     onSafe("openFullCatalogBtn", "click", () => setFullCatalogModalOpen(true));
     onSafe("headerFullCatalogBtn", "click", () => setFullCatalogModalOpen(true));
     onSafe("closeFullCatalogBtn", "click", () => setFullCatalogModalOpen(false));
@@ -3372,12 +3399,30 @@
       downloadTracksBatch(state.tracks, "all songs", true);
     });
 
+    onSafe("inlineDownloadAllBtn", "click", () => {
+      downloadTracksBatch(state.tracks, "all songs", true);
+    });
+
     onSafe("filteredDownloadAllBtn", "click", () => {
       downloadTracksBatch(state.tracks, "all songs", true);
     });
 
+    onSafe("mobileSongsJumpBtn", "click", () => {
+      state.activeNav = "songs";
+      setTextSafe("stageTitle", "All Songs • msmimusic_202612");
+      renderSections();
+      byId("songsScrollBox")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    onSafe("retryPlaybackBtn", "click", () => {
+      const cur = getCurrentTrack();
+      if (cur) startPlaybackForTrack(cur);
+      else syncInternetArchiveTracks(true);
+    });
+
     onSafe("playAllSequentialBtn", "click", startPlayAllSequential);
 
+    // Full-Screen Extra Features: Speed & Sleep Timer
     const SPEED_STEPS = [0.85, 1.0, 1.15, 1.25];
     onSafe("fsSpeedBtn", "click", () => {
       const nextIdx = (SPEED_STEPS.indexOf(state.playbackRate) + 1) % SPEED_STEPS.length;
@@ -3413,6 +3458,7 @@
       }
     });
 
+    // Transport Controls (Bottom + Fullscreen + 5-Col Catalog)
     onSafe("mainPlayBtn", "click", togglePlayPause);
     onSafe("fsPlayBtn", "click", togglePlayPause);
     onSafe("catPlayBtn", "click", togglePlayPause);
@@ -3439,6 +3485,7 @@
     onSafe("barLikeBtn", "click", handleCurrentLikeToggle);
     onSafe("fsLikeBtn", "click", handleCurrentLikeToggle);
 
+    // Artist Filter Reset Controls
     onSafe("artistFilterAllBtn", "click", () => {
       state.selectedArtist = "";
       renderPopularArtists();
@@ -3451,6 +3498,7 @@
     });
     onSafe("resetAllFiltersBtn", "click", resetAllFilters);
 
+    // Randomize & Clear Recent
     onSafe("reshuffleRandomBtn", "click", () => {
       state.randomPickIds = pickRandomSubset(
         state.tracks,
@@ -3468,6 +3516,7 @@
       showToast("Cleared Recently Played");
     });
 
+    // Grid / List View Switcher (Default Grid)
     onSafe("gridViewBtn", "click", () => {
       state.viewMode = "grid";
       const gBtn = byId("gridViewBtn");
@@ -3486,6 +3535,7 @@
       renderSections();
     });
 
+    // Navigation Tabs
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       onSafe(btn, "click", () => {
         const nav = btn.getAttribute("data-nav");
@@ -3500,6 +3550,7 @@
 
         const titles = {
           home: "MSMI MUSIC",
+          songs: "All Songs • msmimusic_202612",
           all: "All Available Songs",
           search: "Search Archive",
           liked: "Liked Songs",
@@ -3511,6 +3562,7 @@
       });
     });
 
+    // Search Inputs
     onSafe("centerSearchInput", "input", (e) => setSearchQuery(e.target.value));
     onSafe("sideSearchInput", "input", (e) => setSearchQuery(e.target.value));
     onSafe("clearSearchBtn", "click", () => setSearchQuery(""));
@@ -3523,6 +3575,7 @@
     onSafe("reloadArchiveBtn", "click", () => syncInternetArchiveTracks(true));
     onSafe("mobileSyncBtn", "click", () => syncInternetArchiveTracks(true));
 
+    // Hi-Fi EQ Sliders & Presets
     const bassSlider = byId("bassSlider");
     const trebleSlider = byId("trebleSlider");
 
@@ -3575,7 +3628,15 @@
       state.activeObjectUrls.clear();
     });
 
+    onSafe(window, "resize", detectAndApplyEnvironment);
+    onSafe(window, "orientationchange", detectAndApplyEnvironment);
+    if (window.visualViewport) {
+      onSafe(window.visualViewport, "resize", detectAndApplyEnvironment);
+    }
+
+    // Initial Boot Sequence
     (async function initApp() {
+      detectAndApplyEnvironment();
       applyAddressBarAndBrandLogos();
       saveLiked();
       applyVolumeToAudio();
