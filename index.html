@@ -32,66 +32,67 @@
       background: linear-gradient(145deg, rgba(239, 35, 60, 0.16), rgba(19, 29, 51, 0.98)) !important;
       box-shadow: 0 0 0 1px rgba(239, 35, 60, 0.45), 0 12px 28px -8px rgba(239, 35, 60, 0.35);
     }
-    .playing-album-frame {
-      box-shadow: 0 0 18px rgba(239, 35, 60, 0.65);
-      border-color: rgba(253, 164, 175, 0.85) !important;
-    }
-
-    /* Smooth hardware-accelerated transitions */
-    .smooth-panel {
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, border-color 0.2s ease;
-    }
-
-    /* Mobile & landscape phone safe viewport alignment */
-<!-- ... existing code ... -->
-  <!-- Locked 3-Column Workspace (Responsive across Portrait/Landscape Phone, Tablet & Desktop; can switch to 5-Col Fullscreen Song List) -->
-  <div id="studioWorkspaceGrid" class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[238px_minmax(0,1fr)_310px] gap-2.5 sm:gap-3 p-2.5 sm:p-3 pb-1.5 max-w-[1720px] w-full mx-auto overflow-hidden smooth-panel">
-
-    <!-- LEFT SIDEBAR (Compact on mobile so songs stay primary & aligned) -->
-    <aside id="leftSidebar" class="bg-[#0f1626]/95 border border-slate-800/80 rounded-2xl p-2.5 sm:p-3.5 flex flex-row lg:flex-col items-center lg:items-stretch justify-between gap-2 lg:gap-3 shrink-0 lg:min-h-0 lg:overflow-y-auto">
-      <div class="flex lg:flex-col items-center lg:items-stretch justify-between lg:justify-start gap-2 lg:gap-3.5 w-full lg:w-auto min-w-0">
-        <!-- Brand Header with Rotating Vinyl Wheel -->
-        <div class="flex items-center gap-2.5 lg:pb-3 lg:border-b lg:border-slate-800/80 min-w-0">
-<!-- ... existing code ... -->
-          <button data-nav="search" type="button" class="nav-btn flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800/70 transition shrink-0">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="7" /><path stroke-linecap="round" d="M21 21l-4.35-4.35" />
-            </svg>
-            <span class="hidden sm:inline lg:inline">Search</span>
-          </button>
-
-          <button data-nav="all" type="button" class="nav-btn flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800/70 transition shrink-0">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-            </svg>
-            <span class="hidden sm:inline lg:inline">Show All Songs</span>
-            <span id="allCountBadge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
-          </button>
-
-          <button data-nav="liked" type="button" class="nav-btn flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800/70 transition shrink-0">
-<!-- ... existing code ... -->
-            <span class="hidden sm:inline lg:inline">Local</span>
-            <span id="localCountBadge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
-          </button>
-
-          <button id="sidebarFullscreenListBtn" type="button" class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-200 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition shrink-0" title="Open Full Screen 5-Column Song List">
-            <svg class="w-4 h-4 text-[#ef233c] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-            </svg>
-            <span class="hidden sm:inline lg:inline">5-Col Full View</span>
-          </button>
-        </nav>
-
-        <!-- Upload Songs Trigger -->
-        <div class="lg:pt-2.5 lg:border-t lg:border-slate-800/80 shrink-0 flex items-center gap-1.5">
-          <label for="localAudioInput" class="flex-1 flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-200 text-xs font-semibold cursor-pointer transition whitespace-nowrap">
-            <svg class="w-3.5 h-3.5 text-[#ef233c] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-            </svg>
-            <span>Upload Songs</span>
-          </label>
-          <input id="localAudioInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple class="hidden" />
+    <div id="lyricsDockBar" role="button" tabindex="0" aria-label="Tap to expand or collapse synced lyrics" class="lyrics-dock-bar bg-[#0f1626]/95 border border-rose-500/25 rounded-xl overflow-hidden flex flex-col shadow-lg cursor-pointer">
+      <div id="lyricsOneLineHeader" class="h-[36px] flex items-center justify-between gap-2 px-3 bg-[#131d33]/95 shrink-0">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <span class="w-2 h-2 rounded-full bg-[#ef233c] shrink-0"></span>
+          <span id="oneLineLyricText" class="text-xs font-semibold text-rose-200 truncate">
+            ♪ Tap here to expand synced lyrics
+          </span>
         </div>
+        <div class="flex items-center gap-1.5 shrink-0" id="lyricsControlsCluster">
+          <button id="lyricOffsetDownBtn" type="button" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-200" title="Shift lyrics earlier (-0.5s)">-0.5s</button>
+          <span id="lyricOffsetLabel" class="text-[10px] font-mono text-rose-300 w-10 text-center">0.0s</span>
+          <button id="lyricOffsetUpBtn" type="button" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-200" title="Shift lyrics later (+0.5s)">+0.5s</button>
+          <button id="lyricFontToggleBtn" type="button" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200" title="Toggle lyrics text size">A+</button>
+          <span id="lyricsExpandHint" class="text-[10px] px-2 py-0.5 rounded bg-rose-500/15 text-rose-200 font-semibold">
+            Expand ▴
+          </span>
+        </div>
+      </div>
+
+      <!-- Expanded Scrollable Lyrics Lines -->
+      <div id="lyricsScrollBox" class="flex-1 min-h-0 overflow-y-auto px-3 py-1.5 space-y-1 scroll-smooth border-t border-slate-800/70">
+        <p class="text-xs text-slate-400">Play a track from msmimusic_202612 or upload local MP3s for synced lyrics.</p>
+      </div>
+    </section>
+
+    <!-- Bottom Song Playcard (Tap track info to open Full-Screen Now Playing view) -->
+    <section id="bottomPlayCard" class="bg-[#131d33]/98 border border-slate-800 rounded-2xl px-2.5 sm:px-4 py-2 flex items-center justify-between gap-2 sm:gap-3 shadow-2xl">
+      <div id="bottomTrackInfoTrigger" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+        <img id="bottomCover" src="" alt="" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover border border-white/10 shrink-0" />
+        <div class="min-w-0">
+          <div id="bottomTitle" class="text-xs sm:text-sm font-bold text-white truncate">MSMI MUSIC</div>
+          <div id="bottomArtist" class="text-[11px] text-slate-400 truncate">msmimusic_202612</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="bottomPrevBtn" type="button" class="play-icon-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition" title="Previous track">
+          <span>⏮</span>
+        </button>
+        <button id="bottomPlayPauseBtn" type="button" class="play-icon-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#ef233c] hover:bg-rose-500 text-white text-sm font-bold shadow-md transition" title="Play / Pause">
+          <span id="bottomPlayIcon">▶</span>
+        </button>
+        <button id="bottomNextBtn" type="button" class="play-icon-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition" title="Next track">
+          <span>⏭</span>
+        </button>
+      </div>
+
+      <div class="hidden md:flex items-center gap-2 w-44 lg:w-56 shrink-0">
+        <span id="bottomCurrentTime" class="text-[11px] font-mono text-slate-400 w-9 text-right">0:00</span>
+        <input id="bottomSeekBar" type="range" min="0" max="100" value="0" step="0.1" class="flex-1 accent-[#ef233c] cursor-pointer" />
+        <span id="bottomDurationTime" class="text-[11px] font-mono text-slate-400 w-9">0:00</span>
+      </div>
+
+      <div class="hidden sm:flex items-center gap-1.5 shrink-0">
+        <button id="bottomMuteBtn" type="button" class="play-icon-center w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 transition" title="Mute / Unmute">
+          <span id="bottomMuteIcon">🔊</span>
+        </button>
+        <input id="bottomVolumeSlider" type="range" min="0" max="1" step="0.01" value="0.85" class="w-16 lg:w-20 accent-[#ef233c] cursor-pointer" />
+      </div>
+    </section>
+  </div>
       </div>
 
       <!-- Archive Sync & Batch Downloads (Desktop Sidebar Footer) -->
@@ -344,7 +345,190 @@
   </div>
 
   <!-- FULL-SCREEN NOW PLAYING MODAL WITH PLAYING EFFECTS -->
-<!-- ... existing code ... -->
+  <div id="fullScreenNowPlayingModal" class="fixed inset-0 z-50 hidden bg-[#070b14]/98 backdrop-blur-xl flex flex-col justify-between p-4 sm:p-6 overflow-y-auto">
+    <div class="flex items-center justify-between gap-2 max-w-4xl w-full mx-auto">
+      <div class="flex items-center gap-2 text-xs font-bold text-rose-300 uppercase tracking-wider">
+        <span class="w-2 h-2 rounded-full bg-[#ef233c] animate-pulse"></span>
+        <span>MSMI MUSIC • Now Playing</span>
+      </div>
+      <button id="closeFullScreenBtn" type="button" class="play-icon-center px-3.5 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold gap-1.5 transition">
+        <span>✕</span>
+        <span>Close</span>
+      </button>
+    </div>
+
+    <div class="my-auto py-4 max-w-2xl w-full mx-auto flex flex-col items-center text-center gap-4">
+      <div class="relative flex items-center justify-center">
+        <div id="fsAmbientGlow" class="absolute w-52 h-52 sm:w-64 sm:h-64 rounded-full bg-[#ef233c]/25 blur-2xl pointer-events-none transition-opacity duration-300"></div>
+        <img id="fsCover" src="" alt="" class="w-40 h-40 sm:w-48 sm:h-48 rounded-2xl object-cover border border-white/15 shadow-2xl z-10" />
+        <div id="fsVinylWheel" class="w-36 h-36 sm:w-44 sm:h-44 -ml-10 rounded-full bg-[#070b14] border-2 border-slate-700 flex items-center justify-center vinyl-spin vinyl-paused shadow-2xl">
+          <div class="w-12 h-12 rounded-full bg-[#ef233c] flex items-center justify-center">
+            <span class="w-3.5 h-3.5 rounded-full bg-[#070b14]"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-1 max-w-full px-2">
+        <h2 id="fsTitle" class="text-lg sm:text-2xl font-extrabold text-white truncate">MSMI MUSIC</h2>
+        <p id="fsArtist" class="text-xs sm:text-sm text-slate-400 truncate">msmimusic_202612</p>
+      </div>
+
+      <div id="fsLiveLyricBox" class="w-full bg-[#131d33]/90 border border-rose-500/30 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold text-rose-200 truncate">
+        ♪ Synced lyrics ready
+      </div>
+
+      <div class="w-full max-w-md space-y-1">
+        <input id="fsSeekBar" type="range" min="0" max="100" value="0" step="0.1" class="w-full accent-[#ef233c] cursor-pointer" />
+        <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+          <span id="fsCurrentTime">0:00</span>
+          <span id="fsDurationTime">0:00</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-3 sm:gap-4">
+        <button id="fsPrevBtn" type="button" class="play-icon-center w-11 h-11 rounded-full bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold transition">
+          <span>⏮</span>
+        </button>
+        <button id="fsPlayPauseBtn" type="button" class="play-icon-center w-14 h-14 rounded-full bg-[#ef233c] hover:bg-rose-500 text-white text-lg font-bold shadow-xl transition">
+          <span id="fsPlayIcon">▶</span>
+        </button>
+        <button id="fsNextBtn" type="button" class="play-icon-center w-11 h-11 rounded-full bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold transition">
+          <span>⏭</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs">
+        <label class="text-slate-400">Speed:</label>
+        <select id="fsSpeedSelect" class="bg-[#131d33] border border-slate-700 rounded-lg px-2 py-1 text-white outline-none">
+          <option value="0.75">0.75x</option>
+          <option value="1" selected>1.0x</option>
+          <option value="1.15">1.15x</option>
+          <option value="1.25">1.25x</option>
+        </select>
+
+        <label class="text-slate-400 ml-2">Sleep:</label>
+        <select id="fsSleepSelect" class="bg-[#131d33] border border-slate-700 rounded-lg px-2 py-1 text-white outline-none">
+          <option value="0">Off</option>
+          <option value="15">15m</option>
+          <option value="30">30m</option>
+          <option value="60">60m</option>
+        </select>
+        <span id="fsSleepStatus" class="text-[11px] text-rose-300 font-mono"></span>
+      </div>
+    </div>
+
+    <div class="text-center text-[11px] text-slate-500">MSMI MUSIC Studio • Archive msmimusic_202612</div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] hidden bg-[#131d33] border border-[#ef233c]/60 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-2xl pointer-events-none">
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    // Global error boundary guards to prevent unhandled exceptions or promise rejections from crashing the page
+    (function installGlobalErrorGuards() {
+      let lastErrorToastAt = 0;
+      function notifyRecoveredError(message) {
+        const now = Date.now();
+        if (now - lastErrorToastAt < 2500) return;
+        lastErrorToastAt = now;
+        try {
+          const banner = document.getElementById("toastBanner");
+          const label = document.getElementById("toastText");
+          if (banner && label) {
+            label.textContent = message || "Recovered from a minor playback/UI error";
+            banner.classList.remove("hidden");
+            clearTimeout(window.__msmiErrToastTimer);
+            window.__msmiErrToastTimer = setTimeout(() => {
+              banner.classList.add("hidden");
+            }, 2400);
+          }
+        } catch (_) {}
+      }
+
+      window.addEventListener("error", (event) => {
+        try {
+          const msg = event?.message || "Recovered UI error";
+          console.warn("[MSMI MUSIC Guard] Caught window error:", msg, event?.filename, event?.lineno);
+          notifyRecoveredError("Recovered smoothly — app still active");
+        } catch (_) {}
+      });
+
+      window.addEventListener("unhandledrejection", (event) => {
+        try {
+          event.preventDefault();
+          console.warn("[MSMI MUSIC Guard] Caught unhandled rejection:", event?.reason);
+          notifyRecoveredError("Network/stream notice handled safely");
+        } catch (_) {}
+      });
+    })();
+
+    // Safe DOM helpers so missing optional elements never throw null reference errors
+    function byId(id) {
+      return document.getElementById(id) || null;
+    }
+
+    function setTextSafe(id, text) {
+      const el = byId(id);
+      if (el) el.textContent = String(text ?? "");
+    }
+
+    function setSrcSafe(id, src) {
+      const el = byId(id);
+      if (el && src) el.src = String(src);
+    }
+
+    function toggleClassSafe(id, className, force) {
+      const el = byId(id);
+      if (!el) return;
+      if (typeof force === "boolean") el.classList.toggle(className, force);
+      else el.classList.toggle(className);
+    }
+
+    function onSafe(idOrEl, eventName, handler, options) {
+      const target = typeof idOrEl === "string" ? byId(idOrEl) : idOrEl;
+      if (!target || typeof handler !== "function") return;
+      target.addEventListener(eventName, (e) => {
+        try {
+          return handler(e);
+        } catch (err) {
+          console.warn(`[MSMI MUSIC Guard] Error in ${eventName} handler:`, err);
+        }
+      }, options);
+    }
+
+    const ARCHIVE_IDENTIFIER = "msmimusic_202612";
+    const FALLBACK_COVER = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#182646"/><stop offset="100%" stop-color="#090d16"/></linearGradient></defs><rect width="240" height="240" rx="28" fill="url(#g)"/><circle cx="120" cy="120" r="68" fill="#070b14" stroke="#ef233c" stroke-width="3"/><circle cx="120" cy="120" r="22" fill="#ef233c"/><text x="120" y="214" text-anchor="middle" fill="#fda4af" font-family="Inter,sans-serif" font-size="15" font-weight="700">MSMI MUSIC</text></svg>`
+    );
+
+    const DEFAULT_LYRICS = [
+      { time: 0, text: "MSMI MUSIC — Synced Lyrics Ready" },
+      { time: 4, text: "Streaming directly from msmimusic_202612 & local files" },
+      { time: 9, text: "Tap any lyric line to seek or tap the bar to expand" }
+    ];
+
+    const POPULAR_ARTISTS = [
+      { name: "MSMI Studio", role: "Archive Curated", badge: "MS" },
+      { name: "Tamil Hits", role: "Cinema & Melody", badge: "TH" },
+      { name: "Kuthu & Beat", role: "High Energy", badge: "KB" },
+      { name: "Acoustic Soul", role: "Unplugged", badge: "AS" },
+      { name: "Retro Classics", role: "Golden Era", badge: "RC" },
+      { name: "Local Uploads", role: "Device Audio", badge: "LU" }
+    ];
+
+    function loadJsonArray(key, fallback = []) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
     const state = {
       tracks: [], // Strictly populated from msmimusic_202612 + local/offline user tracks
       currentTrackId: "",
@@ -375,41 +559,75 @@
       isMuted: false,
       previousVolumeBeforeMute: 0.85
     };
-// ... existing code ...
+
+    const audio = new Audio();
+    audio.preload = "metadata";
+    audio.volume = state.volume;
+
+    let toastTimer = null;
+    function showToast(msg) {
+      try {
+        const banner = byId("toastBanner");
+        const textEl = byId("toastText");
+        if (!banner || !textEl) return;
+        textEl.textContent = String(msg || "");
+        banner.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          banner.classList.add("hidden");
+        }, 2200);
+      } catch (_) {}
+    }
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const mins = Math.floor(sec / 60);
+      const rem = Math.floor(sec % 60);
+      return `${mins}:${rem < 10 ? "0" : ""}${rem}`;
+    }
+
+    function cleanTitleFromFilename(filename) {
+      return String(filename || "MSMI Track")
+        .replace(/\.[^/.]+$/, "")
+        .replace(/[_-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim() || "MSMI Track";
+    }
+
     function saveLiked() {
-      localStorage.setItem("msmi_liked_ids", JSON.stringify([...state.likedIds]));
-      document.getElementById("likedCountBadge").textContent = String(state.likedIds.size);
-      document.getElementById("allCountBadge").textContent = String(state.tracks.length);
+      try {
+        localStorage.setItem("msmi_liked_ids", JSON.stringify([...state.likedIds]));
+        setTextSafe("likedCountBadge", String(state.likedIds.size));
+        setTextSafe("allCountBadge", String(state.tracks.length));
+      } catch (_) {}
     }
 
     function recordRecentlyPlayed(trackId) {
       if (!trackId) return;
       state.recentlyPlayedIds = [trackId, ...state.recentlyPlayedIds.filter((id) => id !== trackId)].slice(0, 6);
-      localStorage.setItem("msmi_recent_ids", JSON.stringify(state.recentlyPlayedIds));
+      try {
+        localStorage.setItem("msmi_recent_ids", JSON.stringify(state.recentlyPlayedIds));
+      } catch (_) {}
       markTrackPlayedAndCheckAll(trackId);
     }
 
     function markTrackPlayedAndCheckAll(trackId) {
-      if (!trackId) return;
-      state.playedTrackIds.add(trackId);
-      localStorage.setItem("msmi_played_ids", JSON.stringify([...state.playedTrackIds]));
+      if (trackId) {
+        state.playedTrackIds.add(trackId);
+        try {
+          localStorage.setItem("msmi_played_ids", JSON.stringify([...state.playedTrackIds]));
+        } catch (_) {}
+      }
 
       const allPlayed =
         state.tracks.length > 0 &&
         state.tracks.every((t) => state.playedTrackIds.has(t.id));
 
-      const badge = document.getElementById("playedAllBadge");
-      const banner = document.getElementById("playedAllBanner");
-      const summary = document.getElementById("playedAllSummaryText");
+      toggleClassSafe("playedAllBadge", "hidden", !allPlayed);
+      toggleClassSafe("playedAllBadge", "inline-flex", allPlayed);
+      toggleClassSafe("playedAllBanner", "hidden", !allPlayed);
       if (allPlayed) {
-        badge.classList.remove("hidden");
-        badge.classList.add("inline-flex");
-        banner.classList.remove("hidden");
-        summary.textContent = `All ${state.tracks.length} songs in your list have been played!`;
-      } else {
-        badge.classList.add("hidden");
-        badge.classList.remove("inline-flex");
-        banner.classList.add("hidden");
+        setTextSafe("playedAllSummaryText", `You have played all ${state.tracks.length} available tracks.`);
       }
     }
 
@@ -418,14 +636,18 @@
         showToast("No downloadable audio URL available for this track");
         return;
       }
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = suggestedName || "msmi-track.mp3";
-      a.target = "_blank";
-      a.rel = "noopener";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      try {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = suggestedName || "msmi-track.mp3";
+        a.target = "_blank";
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch (_) {
+        showToast("Unable to trigger file download");
+      }
     }
 
     function downloadTrackById(trackId) {
@@ -437,7 +659,7 @@
     }
 
     function downloadTracksBatch(trackList, label = "songs") {
-      if (!trackList || !trackList.length) {
+      if (!Array.isArray(trackList) || !trackList.length) {
         showToast("No songs available to download");
         return;
       }
@@ -451,25 +673,29 @@
     }
 
     function downloadPlaylistM3U(trackList, playlistName = "MSMI-MUSIC-Playlist") {
-      if (!trackList || !trackList.length) {
+      if (!Array.isArray(trackList) || !trackList.length) {
         showToast("Playlist is empty");
         return;
       }
-      const lines = ["#EXTM3U", `#PLAYLIST:${playlistName}`];
-      trackList.forEach((t) => {
-        lines.push(`#EXTINF:-1,${t.artist} - ${t.title}`);
-        lines.push(t.src || t.title);
-      });
-      const blob = new Blob([lines.join("\n")], { type: "audio/x-mpegurl;charset=utf-8" });
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = `${playlistName.replace(/[^\w-]/g, "_")}.m3u`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
-      showToast(`Downloaded playlist (${trackList.length} tracks)`);
+      try {
+        const lines = ["#EXTM3U", `#PLAYLIST:${playlistName}`];
+        trackList.forEach((t) => {
+          lines.push(`#EXTINF:-1,${t.artist} - ${t.title}`);
+          lines.push(t.src || t.title);
+        });
+        const blob = new Blob([lines.join("\n")], { type: "audio/x-mpegurl;charset=utf-8" });
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = `${playlistName.replace(/[^\w-]/g, "_")}.m3u`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+        showToast(`Downloaded playlist (${trackList.length} tracks)`);
+      } catch (_) {
+        showToast("Playlist export failed");
+      }
     }
 
     function removeTrackById(trackId) {
@@ -483,12 +709,21 @@
       state.randomPickIds = state.randomPickIds.filter((id) => id !== trackId);
       state.selectedTrackIds.delete(trackId);
       state.localIds.delete(trackId);
-      document.getElementById("localCountBadge").textContent = String(state.localIds.size);
+      setTextSafe("localCountBadge", String(state.localIds.size));
 
       if (state.currentTrackId === trackId) {
-        audio.pause();
+        try { audio.pause(); } catch (_) {}
         state.isPlaying = false;
         state.currentTrackId = state.tracks[0]?.id || "";
+        if (state.currentTrackId) {
+          const nextTrack = getCurrentTrack();
+          if (nextTrack?.src) {
+            audio.src = nextTrack.src;
+            audio.load();
+          }
+        } else {
+          audio.removeAttribute("src");
+        }
       }
 
       saveLiked();
@@ -506,31 +741,32 @@
       state.contextTrackId = track.id;
 
       const isFav = state.likedIds.has(track.id);
-      document.getElementById("ctxSongCover").src = track.cover;
-      document.getElementById("ctxSongTitle").textContent = track.title;
-      document.getElementById("ctxSongArtist").textContent = track.artist;
-      document.getElementById("ctxFavIcon").textContent = isFav ? "♥" : "♡";
-      document.getElementById("ctxFavLabel").textContent = isFav ? "Favorited" : "Favorite";
+      setSrcSafe("ctxSongCover", track.cover || FALLBACK_COVER);
+      setTextSafe("ctxSongTitle", track.title);
+      setTextSafe("ctxSongArtist", track.artist);
+      setTextSafe("ctxFavIcon", isFav ? "♥" : "♡");
+      setTextSafe("ctxFavLabel", isFav ? "Favorited" : "Favorite");
 
-      document.getElementById("songOptionsModal").classList.remove("hidden");
+      toggleClassSafe("songOptionsModal", "hidden", false);
     }
 
     function closeSongOptionsMenu() {
-      document.getElementById("songOptionsModal").classList.add("hidden");
+      toggleClassSafe("songOptionsModal", "hidden", true);
       state.contextTrackId = "";
     }
 
     function attachLongPressAndContextMenu(el, trackId) {
       let pressTimer = null;
       let triggeredLongPress = false;
+      if (!el) return () => false;
 
-      el.addEventListener("contextmenu", (e) => {
+      onSafe(el, "contextmenu", (e) => {
         e.preventDefault();
         e.stopPropagation();
         openSongOptionsMenu(trackId);
       });
 
-      el.addEventListener("touchstart", () => {
+      onSafe(el, "touchstart", () => {
         triggeredLongPress = false;
         clearTimeout(pressTimer);
         pressTimer = setTimeout(() => {
@@ -539,11 +775,11 @@
         }, 450);
       }, { passive: true });
 
-      el.addEventListener("touchend", () => {
+      onSafe(el, "touchend", () => {
         clearTimeout(pressTimer);
       });
 
-      el.addEventListener("touchmove", () => {
+      onSafe(el, "touchmove", () => {
         clearTimeout(pressTimer);
       }, { passive: true });
 
@@ -553,19 +789,68 @@
     function getCurrentTrack() {
       return state.tracks.find((t) => t.id === state.currentTrackId) || state.tracks[0] || null;
     }
-// ... existing code ...
-      document.getElementById("featuredCover").src = track.cover;
-      document.getElementById("featuredTitle").textContent = track.title;
-      document.getElementById("featuredArtist").textContent = `${track.artist} • Tap card for Full Screen`;
-      document.getElementById("featuredSourceBadge").textContent = track.source || ARCHIVE_IDENTIFIER;
+
+    function applyVolumeToAudio() {
+      const effective = state.isMuted ? 0 : state.volume;
+      audio.volume = Math.max(0, Math.min(1, effective));
+      const volSlider = byId("bottomVolumeSlider");
+      if (volSlider) volSlider.value = String(state.isMuted ? 0 : state.volume);
+      setTextSafe("bottomMuteIcon", state.isMuted || audio.volume === 0 ? "🔇" : "🔊");
+    }
+
+    function renderFeaturedAndFullscreen() {
+      const track = getCurrentTrack();
+      if (!track) {
+        setSrcSafe("featuredCover", FALLBACK_COVER);
+        setTextSafe("featuredTitle", "MSMI MUSIC");
+        setTextSafe("featuredArtist", "Syncing msmimusic_202612 or upload MP3s");
+        setTextSafe("featuredSourceBadge", ARCHIVE_IDENTIFIER);
+        setSrcSafe("bottomCover", FALLBACK_COVER);
+        setTextSafe("bottomTitle", "MSMI MUSIC");
+        setTextSafe("bottomArtist", "msmimusic_202612");
+        setSrcSafe("fsCover", FALLBACK_COVER);
+        setTextSafe("fsTitle", "MSMI MUSIC");
+        setTextSafe("fsArtist", "msmimusic_202612");
+        setTextSafe("featuredPlayIcon", "▶");
+        setTextSafe("featuredPlayLabel", "Play");
+        setTextSafe("bottomPlayIcon", "▶");
+        setTextSafe("fsPlayIcon", "▶");
+        return;
+      }
+
+      if (!state.currentTrackId) state.currentTrackId = track.id;
+
+      const coverUrl = track.cover || FALLBACK_COVER;
+      setSrcSafe("featuredCover", coverUrl);
+      setTextSafe("featuredTitle", track.title);
+      setTextSafe("featuredArtist", `${track.artist} • Tap card for Full Screen`);
+      setTextSafe("featuredSourceBadge", track.source || ARCHIVE_IDENTIFIER);
 
       const isCurrentPlaying = state.isPlaying && track.id === state.currentTrackId;
-      document.getElementById("featuredCardSection").classList.toggle("playing-song-card", isCurrentPlaying);
-      document.getElementById("featuredCover").classList.toggle("playing-album-frame", isCurrentPlaying);
-      document.getElementById("featuredPlayIcon").textContent = isCurrentPlaying ? "⏸" : "▶";
-      document.getElementById("featuredPlayLabel").textContent = isCurrentPlaying ? "Pause" : "Play";
-// ... existing code ...
+      toggleClassSafe("featuredCardSection", "playing-song-card", isCurrentPlaying);
+      toggleClassSafe("featuredCover", "playing-album-frame", isCurrentPlaying);
+      setTextSafe("featuredPlayIcon", isCurrentPlaying ? "⏸" : "▶");
+      setTextSafe("featuredPlayLabel", isCurrentPlaying ? "Pause" : "Play");
+
+      const isLiked = state.likedIds.has(track.id);
+      setTextSafe("featuredLikeBtn", isLiked ? "♥" : "♡");
+
+      setSrcSafe("bottomCover", coverUrl);
+      setTextSafe("bottomTitle", track.title);
+      setTextSafe("bottomArtist", track.artist);
+      setTextSafe("bottomPlayIcon", isCurrentPlaying ? "⏸" : "▶");
+
+      setSrcSafe("fsCover", coverUrl);
+      setTextSafe("fsTitle", track.title);
+      setTextSafe("fsArtist", track.artist);
+      setTextSafe("fsPlayIcon", isCurrentPlaying ? "⏸" : "▶");
+      toggleClassSafe("fsVinylWheel", "vinyl-paused", !isCurrentPlaying);
+      toggleClassSafe("fsAmbientGlow", "opacity-100", isCurrentPlaying);
+      toggleClassSafe("fsAmbientGlow", "opacity-30", !isCurrentPlaying);
+    }
+
     function buildTrackCardsHtml(tracks) {
+      if (!Array.isArray(tracks) || !tracks.length) return "";
       if (state.viewMode === "grid") {
         return tracks
           .map((track) => {
@@ -574,6 +859,7 @@
             const spinningClass = isActuallyPlaying ? "" : "vinyl-paused";
             const liked = state.likedIds.has(track.id);
             const checked = state.selectedTrackIds.has(track.id);
+            const coverUrl = track.cover || FALLBACK_COVER;
 
             return `
               <div data-track-id="${track.id}" class="track-card group bg-[#131d33] hover:bg-[#192642] border ${active ? "border-[#ef233c]/75" : "border-slate-800/90"} ${isActuallyPlaying ? "playing-song-card" : ""} rounded-2xl p-3 transition cursor-pointer relative">
@@ -591,7 +877,7 @@
                 </div>
 
                 <div class="relative flex items-center mb-2.5">
-                  <img src="${track.cover}" alt="${track.title}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover z-10 shadow-md border border-white/10 ${isActuallyPlaying ? "playing-album-frame" : ""}" />
+                  <img src="${coverUrl}" alt="${track.title}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover z-10 shadow-md border border-white/10 ${isActuallyPlaying ? "playing-album-frame" : ""}" />
                   <div class="w-16 h-16 sm:w-20 sm:h-20 -ml-5 sm:-ml-6 rounded-full bg-[#070b14] border-2 border-slate-700/80 flex items-center justify-center vinyl-spin ${spinningClass} shadow-inner">
                     <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#ef233c] flex items-center justify-center">
                       <span class="w-2 h-2 rounded-full bg-[#070b14]"></span>
@@ -623,6 +909,7 @@
           const isActuallyPlaying = active && state.isPlaying;
           const liked = state.likedIds.has(track.id);
           const checked = state.selectedTrackIds.has(track.id);
+          const coverUrl = track.cover || FALLBACK_COVER;
 
           return `
             <div data-track-id="${track.id}" class="track-card flex items-center gap-2 sm:gap-3 bg-[#131d33] hover:bg-[#192642] border ${active ? "border-[#ef233c]/75" : "border-slate-800/90"} ${isActuallyPlaying ? "playing-song-card" : ""} rounded-xl p-2.5 transition cursor-pointer">
@@ -631,7 +918,7 @@
                   ? `<input type="checkbox" data-select-id="${track.id}" ${checked ? "checked" : ""} class="w-4 h-4 accent-[#ef233c] cursor-pointer shrink-0" />`
                   : ""
               }
-              <img src="${track.cover}" alt="${track.title}" class="w-11 h-11 rounded-lg object-cover shrink-0 ${isActuallyPlaying ? "playing-album-frame" : ""}" />
+              <img src="${coverUrl}" alt="${track.title}" class="w-11 h-11 rounded-lg object-cover shrink-0 ${isActuallyPlaying ? "playing-album-frame" : ""}" />
               <div class="min-w-0 flex-1">
                 <div class="text-xs sm:text-sm font-bold text-white truncate flex items-center gap-1.5">
                   <span class="truncate">${track.title}</span>
@@ -660,17 +947,13 @@
     }
 
     function updateBatchActionBar() {
-      const bar = document.getElementById("batchActionBar");
       const count = state.selectedTrackIds.size;
-      document.getElementById("selectedCountLabel").textContent = `${count} Selected`;
-      if (state.multiSelectMode || count > 0) {
-        bar.classList.remove("hidden");
-      } else {
-        bar.classList.add("hidden");
-      }
+      setTextSafe("selectedCountLabel", `${count} Selected`);
+      toggleClassSafe("batchActionBar", "hidden", !(state.multiSelectMode || count > 0));
     }
 
     function bindTrackContainerEvents(rootEl) {
+      if (!rootEl) return;
       updateBatchActionBar();
 
       rootEl.querySelectorAll(".track-card").forEach((card) => {
@@ -678,7 +961,7 @@
         if (!id) return;
         const wasLongPressed = attachLongPressAndContextMenu(card, id);
 
-        card.addEventListener("click", (e) => {
+        onSafe(card, "click", (e) => {
           if (wasLongPressed()) return;
           if (
             e.target.closest("[data-like-id]") ||
@@ -702,35 +985,35 @@
       });
 
       rootEl.querySelectorAll("[data-select-id]").forEach((cb) => {
-        cb.addEventListener("change", (e) => {
+        onSafe(cb, "change", (e) => {
           e.stopPropagation();
           toggleTrackSelection(cb.getAttribute("data-select-id"));
         });
       });
 
       rootEl.querySelectorAll("[data-like-id]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
+        onSafe(btn, "click", (e) => {
           e.stopPropagation();
           toggleLike(btn.getAttribute("data-like-id"));
         });
       });
 
       rootEl.querySelectorAll("[data-download-id]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
+        onSafe(btn, "click", (e) => {
           e.stopPropagation();
           downloadTrackById(btn.getAttribute("data-download-id"));
         });
       });
 
       rootEl.querySelectorAll("[data-menu-id]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
+        onSafe(btn, "click", (e) => {
           e.stopPropagation();
           openSongOptionsMenu(btn.getAttribute("data-menu-id"));
         });
       });
 
       rootEl.querySelectorAll("[data-remove-id]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
+        onSafe(btn, "click", (e) => {
           e.stopPropagation();
           removeTrackById(btn.getAttribute("data-remove-id"));
         });
@@ -745,7 +1028,46 @@
       renderSections();
       if (state.fullScreenSongListOpen) renderFullScreen5ColList();
     }
-// ... existing code ...
+
+    function toggleLike(trackId) {
+      if (!trackId) return;
+      if (state.likedIds.has(trackId)) {
+        state.likedIds.delete(trackId);
+        showToast("Removed from Liked Songs");
+      } else {
+        state.likedIds.add(trackId);
+        showToast("Added to Liked Songs");
+      }
+      saveLiked();
+      renderFeaturedAndFullscreen();
+      renderSections();
+      if (state.fullScreenSongListOpen) renderFullScreen5ColList();
+    }
+
+    function pickRandomTrackIds(count = 6) {
+      const pool = [...state.tracks];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      state.randomPickIds = pool.slice(0, count).map((t) => t.id);
+    }
+
+    function renderSections() {
+      const curatedWrapper = byId("curatedSectionsWrapper");
+      const filteredSection = byId("filteredResultsSection");
+      const filteredContainer = byId("filteredTracksContainer");
+      const recentContainer = byId("recentlyPlayedContainer");
+      const randomContainer = byId("randomSongsContainer");
+      if (!curatedWrapper || !filteredSection || !filteredContainer || !recentContainer || !randomContainer) return;
+
+      const q = (state.searchQuery || "").trim().toLowerCase();
+      const hasArtistFilter = Boolean(state.selectedArtist);
+      const layoutClasses =
+        state.viewMode === "grid"
+          ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"
+          : "flex flex-col gap-2";
+
       if (q || hasArtistFilter || state.activeNav !== "home") {
         curatedWrapper.classList.add("hidden");
         filteredSection.classList.remove("hidden");
@@ -759,10 +1081,114 @@
         } else if (state.activeNav === "all") {
           matches = [...state.tracks];
         }
-// ... existing code ...
-    // Queue items switch & play immediately on tap/click (honors Play Next priority queue first)
+
+        if (hasArtistFilter) {
+          const af = state.selectedArtist.toLowerCase();
+          const artistMatches = matches.filter(
+            (t) =>
+              t.artist.toLowerCase().includes(af) ||
+              t.title.toLowerCase().includes(af) ||
+              (state.activeNav === "local" && state.localIds.has(t.id))
+          );
+          if (artistMatches.length) matches = artistMatches;
+        }
+
+        if (q) {
+          matches = matches.filter(
+            (t) =>
+              t.title.toLowerCase().includes(q) ||
+              t.artist.toLowerCase().includes(q)
+          );
+        }
+
+        setTextSafe("filteredSectionTitle", state.activeNav === "all" ? "All Available Songs" : "Matching Archive Songs");
+        setTextSafe("filteredCountBadge", String(matches.length));
+
+        if (!matches.length) {
+          filteredContainer.innerHTML = `<div class="col-span-full bg-[#131d33] border border-slate-800 rounded-xl p-4 text-xs text-slate-400">No songs found in msmimusic_202612 matching your filter.</div>`;
+        } else {
+          filteredContainer.innerHTML = buildTrackCardsHtml(matches);
+          bindTrackContainerEvents(filteredContainer);
+        }
+        return;
+      }
+
+      curatedWrapper.classList.remove("hidden");
+      filteredSection.classList.add("hidden");
+      recentContainer.className = layoutClasses;
+      randomContainer.className = layoutClasses;
+
+      const recentTracks = state.recentlyPlayedIds
+        .map((id) => state.tracks.find((t) => t.id === id))
+        .filter(Boolean)
+        .slice(0, 6);
+
+      if (!recentTracks.length) {
+        recentContainer.innerHTML = `<div class="col-span-full bg-[#131d33]/80 border border-slate-800/80 rounded-xl p-3.5 text-xs text-slate-400">No recently played songs yet. Tap any song from msmimusic_202612 to start.</div>`;
+      } else {
+        recentContainer.innerHTML = buildTrackCardsHtml(recentTracks);
+        bindTrackContainerEvents(recentContainer);
+      }
+
+      if (!state.randomPickIds.length || state.randomPickIds.some((id) => !state.tracks.some((t) => t.id === id))) {
+        pickRandomTrackIds(6);
+      }
+      const randomTracks = state.randomPickIds
+        .map((id) => state.tracks.find((t) => t.id === id))
+        .filter(Boolean);
+
+      if (!randomTracks.length) {
+        randomContainer.innerHTML = `<div class="col-span-full bg-[#131d33]/80 border border-slate-800/80 rounded-xl p-3.5 text-xs text-slate-400">Loading songs from msmimusic_202612...</div>`;
+      } else {
+        randomContainer.innerHTML = buildTrackCardsHtml(randomTracks);
+        bindTrackContainerEvents(randomContainer);
+      }
+    }
+
+    function renderPopularArtists() {
+      const container = byId("popularArtistsScrollBox");
+      if (!container) return;
+      container.innerHTML = POPULAR_ARTISTS.map((art) => {
+        const isSelected = state.selectedArtist === art.name;
+        return `
+          <button type="button" data-artist-name="${art.name}" class="artist-filter-btn flex items-center gap-2.5 w-full text-left px-2.5 py-2 rounded-xl border transition ${
+            isSelected
+              ? "bg-[#ef233c]/20 border-[#ef233c] text-white"
+              : "bg-[#131d33] hover:bg-[#192642] border-slate-800/80 text-slate-200"
+          }">
+            <span class="w-8 h-8 rounded-full bg-[#ef233c]/20 border border-[#ef233c]/40 text-rose-200 text-xs font-extrabold flex items-center justify-center shrink-0">${art.badge}</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold truncate">${art.name}</div>
+              <div class="text-[10px] text-slate-400 truncate">${art.role}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".artist-filter-btn").forEach((btn) => {
+        onSafe(btn, "click", () => {
+          const name = btn.getAttribute("data-artist-name") || "";
+          state.selectedArtist = state.selectedArtist === name ? "" : name;
+          const badge = byId("activeArtistFilterBadge");
+          if (state.selectedArtist) {
+            setTextSafe("activeArtistFilterText", `Filter: ${state.selectedArtist}`);
+            if (badge) {
+              badge.classList.remove("hidden");
+              badge.classList.add("inline-flex");
+            }
+          } else if (badge) {
+            badge.classList.add("hidden");
+            badge.classList.remove("inline-flex");
+          }
+          renderPopularArtists();
+          renderSections();
+        });
+      });
+    }
+
     function renderQueue() {
-      const listEl = document.getElementById("queueList");
+      const listEl = byId("queueList");
+      if (!listEl) return;
       if (!state.tracks.length) {
         listEl.innerHTML = `<div class="text-[11px] text-slate-400 bg-[#131d33] rounded-xl p-2.5">Queue empty — waiting for msmimusic_202612 tracks.</div>`;
         return;
@@ -790,7 +1216,7 @@
         .map(
           (track) => `
             <button type="button" data-queue-id="${track.id}" class="queue-item w-full text-left flex items-center gap-2 bg-[#131d33] hover:bg-[#192642] active:scale-[0.99] border border-slate-800/80 hover:border-[#ef233c]/50 rounded-xl p-1.5 cursor-pointer transition">
-              <img src="${track.cover}" alt="${track.title}" class="w-8 h-8 rounded-lg object-cover shrink-0" />
+              <img src="${track.cover || FALLBACK_COVER}" alt="${track.title}" class="w-8 h-8 rounded-lg object-cover shrink-0" />
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-semibold text-white truncate">${track.title}</div>
                 <div class="text-[10px] text-slate-400 truncate">${track.artist}</div>
@@ -802,7 +1228,7 @@
         .join("");
 
       listEl.querySelectorAll(".queue-item").forEach((item) => {
-        item.addEventListener("click", () => {
+        onSafe(item, "click", () => {
           const targetId = item.getAttribute("data-queue-id");
           if (targetId) {
             state.queuedNextIds = state.queuedNextIds.filter((id) => id !== targetId);
@@ -811,7 +1237,32 @@
         });
       });
     }
-// ... existing code ...
+
+    function renderLyricsLines(lines) {
+      state.activeLyrics = Array.isArray(lines) && lines.length ? lines : DEFAULT_LYRICS;
+      state.activeLyricIdx = -1;
+      const box = byId("lyricsScrollBox");
+      if (!box) return;
+      box.innerHTML = state.activeLyrics
+        .map(
+          (line, idx) =>
+            `<div data-lyric-idx="${idx}" data-lyric-time="${line.time}" class="lyric-line ${state.largeLyricsFont ? "text-sm" : "text-xs"} py-0.5 px-1.5 rounded text-slate-400 hover:text-white cursor-pointer transition">${line.text}</div>`
+        )
+        .join("");
+
+      box.querySelectorAll(".lyric-line").forEach((el) => {
+        onSafe(el, "click", (e) => {
+          e.stopPropagation();
+          const t = parseFloat(el.getAttribute("data-lyric-time") || "0");
+          if (Number.isFinite(t) && audio.duration) {
+            audio.currentTime = Math.max(0, Math.min(audio.duration, t - state.lyricOffsetSec));
+            syncLyricsToTime(audio.currentTime, true);
+          }
+        });
+      });
+      syncLyricsToTime(audio.currentTime || 0, true);
+    }
+
     function syncLyricsToTime(currentTime, forceScroll = false) {
       if (!state.activeLyrics.length) return;
       const adjustedTime = Number(currentTime || 0) + Number(state.lyricOffsetSec || 0);
@@ -822,14 +1273,13 @@
       }
 
       const activeText = state.activeLyrics[idx]?.text || "";
-      document.getElementById("oneLineLyricText").textContent = `♪ ${activeText}`;
-      const fsLyric = document.getElementById("fsLiveLyricBox");
-      if (fsLyric) fsLyric.textContent = `♪ ${activeText}`;
+      setTextSafe("oneLineLyricText", `♪ ${activeText}`);
+      setTextSafe("fsLiveLyricBox", `♪ ${activeText}`);
 
       if (idx === state.activeLyricIdx && !forceScroll) return;
       state.activeLyricIdx = idx;
 
-      const box = document.getElementById("lyricsScrollBox");
+      const box = byId("lyricsScrollBox");
       if (!box) return;
       const allLines = box.querySelectorAll(".lyric-line");
       allLines.forEach((lineEl, i) => {
@@ -842,23 +1292,42 @@
       const activeEl = allLines[idx];
       if (activeEl && (state.lyricsExpanded || forceScroll)) {
         const targetTop = activeEl.offsetTop - box.clientHeight / 2 + activeEl.clientHeight / 2;
-        box.scrollTo({
-          top: Math.max(0, targetTop),
-          behavior: "smooth"
-        });
+        try {
+          box.scrollTo({
+            top: Math.max(0, targetTop),
+            behavior: "smooth"
+          });
+        } catch (_) {
+          box.scrollTop = Math.max(0, targetTop);
+        }
       }
     }
 
     function updateLyricOffsetLabel() {
       const val = Number(state.lyricOffsetSec || 0);
       const sign = val > 0 ? "+" : "";
-      document.getElementById("lyricOffsetLabel").textContent = `${sign}${val.toFixed(1)}s`;
+      setTextSafe("lyricOffsetLabel", `${sign}${val.toFixed(1)}s`);
       syncLyricsToTime(audio.currentTime || 0, true);
     }
 
+    function toggleLyricsDockExpanded() {
+      state.lyricsExpanded = !state.lyricsExpanded;
+      toggleClassSafe("lyricsDockBar", "expanded", state.lyricsExpanded);
+      setTextSafe("lyricsExpandHint", state.lyricsExpanded ? "Collapse ▾" : "Expand ▴");
+      if (state.lyricsExpanded) {
+        syncLyricsToTime(audio.currentTime || 0, true);
+      }
+    }
+
+    function setFullScreenPlayerOpen(open) {
+      toggleClassSafe("fullScreenNowPlayingModal", "hidden", !open);
+      renderFeaturedAndFullscreen();
+    }
+
     function renderFullScreen5ColList() {
-      const grid = document.getElementById("full5ColSongGrid");
-      document.getElementById("fullListHeading").textContent = `MSMI MUSIC — All Available Songs (${state.tracks.length})`;
+      const grid = byId("full5ColSongGrid");
+      if (!grid) return;
+      setTextSafe("fullListHeading", `MSMI MUSIC — All Available Songs (${state.tracks.length})`);
       if (!state.tracks.length) {
         grid.innerHTML = `<div class="col-span-full bg-[#131d33] border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">No songs in msmimusic_202612 yet. Upload MP3s or sync Archive.</div>`;
         return;
@@ -870,6 +1339,7 @@
           const isActuallyPlaying = active && state.isPlaying;
           const spinningClass = isActuallyPlaying ? "" : "vinyl-paused";
           const liked = state.likedIds.has(track.id);
+          const coverUrl = track.cover || FALLBACK_COVER;
 
           return `
             <div data-full5-id="${track.id}" class="full5-card bg-[#131d33] hover:bg-[#192642] border ${active ? "border-[#ef233c]" : "border-slate-800"} ${isActuallyPlaying ? "playing-song-card" : ""} rounded-2xl p-3 flex flex-col justify-between gap-2 transition cursor-pointer">
@@ -883,7 +1353,7 @@
               </div>
 
               <div class="relative flex items-center justify-center my-1">
-                <img src="${track.cover}" alt="${track.title}" class="w-20 h-20 rounded-xl object-cover z-10 border border-white/10 ${isActuallyPlaying ? "playing-album-frame" : ""}" />
+                <img src="${coverUrl}" alt="${track.title}" class="w-20 h-20 rounded-xl object-cover z-10 border border-white/10 ${isActuallyPlaying ? "playing-album-frame" : ""}" />
                 <div class="w-16 h-16 -ml-5 rounded-full bg-[#070b14] border-2 border-slate-700 flex items-center justify-center vinyl-spin ${spinningClass}">
                   <div class="w-5 h-5 rounded-full bg-[#ef233c] flex items-center justify-center">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#070b14]"></span>
@@ -912,7 +1382,7 @@
         const id = card.getAttribute("data-full5-id");
         if (!id) return;
         const wasLong = attachLongPressAndContextMenu(card, id);
-        card.addEventListener("click", (e) => {
+        onSafe(card, "click", (e) => {
           if (wasLong()) return;
           if (e.target.closest("button")) return;
           if (id === state.currentTrackId) togglePlayPause();
@@ -921,7 +1391,7 @@
       });
 
       grid.querySelectorAll("[data-full5-play]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
+        onSafe(btn, "click", (e) => {
           e.stopPropagation();
           const id = btn.getAttribute("data-full5-play");
           if (id === state.currentTrackId) togglePlayPause();
@@ -930,28 +1400,28 @@
       });
 
       grid.querySelectorAll("[data-full5-like]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
+        onSafe(btn, "click", (e) => {
           e.stopPropagation();
           toggleLike(btn.getAttribute("data-full5-like"));
         });
       });
 
       grid.querySelectorAll("[data-full5-dl]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
+        onSafe(btn, "click", (e) => {
           e.stopPropagation();
           downloadTrackById(btn.getAttribute("data-full5-dl"));
         });
       });
 
       grid.querySelectorAll("[data-full5-menu]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
+        onSafe(btn, "click", (e) => {
           e.stopPropagation();
           openSongOptionsMenu(btn.getAttribute("data-full5-menu"));
         });
       });
 
       grid.querySelectorAll("[data-full5-rm]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
+        onSafe(btn, "click", (e) => {
           e.stopPropagation();
           removeTrackById(btn.getAttribute("data-full5-rm"));
         });
@@ -960,91 +1430,583 @@
 
     function setFullScreenSongListOpen(open) {
       state.fullScreenSongListOpen = Boolean(open);
-      const modal = document.getElementById("fullSongListModal");
-      const workspace = document.getElementById("studioWorkspaceGrid");
+      const modal = byId("fullSongListModal");
+      const workspace = byId("studioWorkspaceGrid");
       if (state.fullScreenSongListOpen) {
-        workspace.classList.add("invisible");
-        modal.classList.remove("hidden");
+        if (workspace) workspace.classList.add("invisible");
+        if (modal) modal.classList.remove("hidden");
         renderFullScreen5ColList();
       } else {
-        modal.classList.add("hidden");
-        workspace.classList.remove("invisible");
+        if (modal) modal.classList.add("hidden");
+        if (workspace) workspace.classList.remove("invisible");
       }
     }
-// ... existing code ...
+
+    async function playTrackById(trackId) {
+      try {
+        const track = state.tracks.find((t) => t.id === trackId);
+        if (!track) return;
+        state.currentTrackId = track.id;
+        recordRecentlyPlayed(track.id);
+        renderLyricsLines(track.lyrics || DEFAULT_LYRICS);
+
+        if (!track.src) {
+          state.isPlaying = false;
+          renderFeaturedAndFullscreen();
+          renderSections();
+          renderQueue();
+          if (state.fullScreenSongListOpen) renderFullScreen5ColList();
+          showToast("No audio source URL for this track");
+          return;
+        }
+
+        if (audio.src !== track.src) {
+          audio.src = track.src;
+          audio.load();
+        }
+        audio.playbackRate = state.playbackRate;
+        applyVolumeToAudio();
+
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          await playPromise;
+        }
+        state.isPlaying = true;
+      } catch (err) {
+        state.isPlaying = false;
+        showToast("Unable to play stream — try another song or upload MP3");
+      } finally {
+        renderFeaturedAndFullscreen();
+        renderSections();
+        renderQueue();
+        if (state.fullScreenSongListOpen) renderFullScreen5ColList();
+      }
+    }
+
+    async function togglePlayPause() {
+      try {
+        const cur = getCurrentTrack();
+        if (!cur) return;
+        if (!state.currentTrackId) state.currentTrackId = cur.id;
+
+        if (state.isPlaying && !audio.paused) {
+          audio.pause();
+          state.isPlaying = false;
+        } else {
+          if (!audio.src && cur.src) {
+            audio.src = cur.src;
+            audio.load();
+          }
+          if (!audio.src) {
+            showToast("No playable source on current track");
+            return;
+          }
+          recordRecentlyPlayed(cur.id);
+          audio.playbackRate = state.playbackRate;
+          applyVolumeToAudio();
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.then === "function") {
+            await playPromise;
+          }
+          state.isPlaying = true;
+        }
+      } catch (_) {
+        state.isPlaying = false;
+        showToast("Playback interrupted — tap Play or pick another track");
+      } finally {
+        renderFeaturedAndFullscreen();
+        renderSections();
+        renderQueue();
+        if (state.fullScreenSongListOpen) renderFullScreen5ColList();
+      }
+    }
+
+    function playAdjacentTrack(step) {
+      if (!state.tracks.length) return;
+      if (step > 0 && state.queuedNextIds.length) {
+        const nextQueuedId = state.queuedNextIds.shift();
+        if (nextQueuedId && state.tracks.some((t) => t.id === nextQueuedId)) {
+          playTrackById(nextQueuedId);
+          return;
+        }
+      }
+      const idx = Math.max(0, state.tracks.findIndex((t) => t.id === state.currentTrackId));
+      const nextIdx = (idx + step + state.tracks.length) % state.tracks.length;
+      playTrackById(state.tracks[nextIdx].id);
+    }
+
+    function parseLrcText(lrcText) {
+      if (!lrcText || typeof lrcText !== "string") return null;
+      const lines = [];
+      const regex = /\[(\d{1,2}):(\d{2}(?:\.\d{1,3})?)\](.*)/;
+      for (const rawLine of lrcText.split(/\r?\n/)) {
+        const m = rawLine.match(regex);
+        if (!m) continue;
+        const mins = parseInt(m[1], 10);
+        const secs = parseFloat(m[2]);
+        const text = (m[3] || "").trim();
+        if (Number.isFinite(mins) && Number.isFinite(secs) && text) {
+          lines.push({ time: mins * 60 + secs, text });
+        }
+      }
+      return lines.length ? lines.sort((a, b) => a.time - b.time) : null;
+    }
+
+    function fetchJsonp(url, timeoutMs = 8000) {
+      return new Promise((resolve, reject) => {
+        const cbName = "__msmiArchiveCb_" + Math.random().toString(36).slice(2);
+        const script = document.createElement("script");
+        let settled = false;
+
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        };
+
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            cleanup();
+            reject(new Error("JSONP timeout"));
+          }
+        }, timeoutMs);
+
+        window[cbName] = (data) => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            resolve(data);
+          }
+        };
+
+        const sep = url.includes("?") ? "&" : "?";
+        script.src = `${url}${sep}callback=${cbName}`;
+        script.onerror = () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            reject(new Error("JSONP script error"));
+          }
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    async function fetchArchiveMetadata() {
+      const endpoint = `https://archive.org/metadata/${encodeURIComponent(ARCHIVE_IDENTIFIER)}`;
+      try {
+        const res = await fetch(`${endpoint}?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) return await res.json();
+      } catch (_) {}
+      return await fetchJsonp(endpoint, 8000);
+    }
+
+    async function syncInternetArchiveTracks(showFeedback = false) {
+      const syncIcon = byId("syncIcon");
+      if (syncIcon) syncIcon.classList.add("animate-spin");
+      try {
+        const meta = await fetchArchiveMetadata();
+        const files = Array.isArray(meta?.files) ? meta.files : [];
+        const audioExts = /\.(mp3|ogg|oga|m4a|wav|flac|opus)$/i;
+        const imageExts = /\.(jpg|jpeg|png|webp)$/i;
+        const lrcExts = /\.lrc$/i;
+
+        let defaultCover = FALLBACK_COVER;
+        const lrcByBase = new Map();
+
+        for (const f of files) {
+          if (!f || !f.name) continue;
+          const cleanName = String(f.name).replace(/^\/+/, "");
+          const base = cleanName.replace(/\.[^/.]+$/, "").toLowerCase();
+          const url = `https://archive.org/download/${encodeURIComponent(ARCHIVE_IDENTIFIER)}/${encodeURI(cleanName)}`;
+          if (imageExts.test(cleanName) && defaultCover === FALLBACK_COVER) {
+            defaultCover = url;
+          } else if (lrcExts.test(cleanName)) {
+            lrcByBase.set(base, url);
+          }
+        }
+
+        const archiveTracks = [];
+        for (const f of files) {
+          if (!f || !f.name) continue;
+          const cleanName = String(f.name).replace(/^\/+/, "");
+          if (!audioExts.test(cleanName)) continue;
+
+          const base = cleanName.replace(/\.[^/.]+$/, "").toLowerCase();
+          const title = cleanTitleFromFilename(cleanName);
+          const streamUrl = `https://archive.org/download/${encodeURIComponent(ARCHIVE_IDENTIFIER)}/${encodeURI(cleanName)}`;
+
+          let parsedLyrics = DEFAULT_LYRICS;
+          const lrcUrl = lrcByBase.get(base);
+          if (lrcUrl) {
+            try {
+              const lrcRes = await fetch(lrcUrl);
+              if (lrcRes.ok) {
+                const lrcTxt = await lrcRes.text();
+                const parsed = parseLrcText(lrcTxt);
+                if (parsed) parsedLyrics = parsed;
+              }
+            } catch (_) {}
+          }
+
+          archiveTracks.push({
+            id: `archive_${ARCHIVE_IDENTIFIER}_${cleanName}`,
+            title,
+            artist: "MSMI MUSIC",
+            source: ARCHIVE_IDENTIFIER,
+            cover: defaultCover,
+            src: streamUrl,
+            lyrics: parsedLyrics
+          });
+        }
+
+        const preservedLocalTracks = state.tracks.filter((t) => state.localIds.has(t.id));
+        state.tracks = [...archiveTracks, ...preservedLocalTracks];
+
+        if (!state.currentTrackId && state.tracks.length) {
+          state.currentTrackId = state.tracks[0].id;
+          if (state.tracks[0].src) {
+            audio.src = state.tracks[0].src;
+            audio.load();
+          }
+        }
+
+        saveLiked();
+        markTrackPlayedAndCheckAll(state.currentTrackId);
+        renderFeaturedAndFullscreen();
+        renderSections();
+        renderQueue();
+        if (state.fullScreenSongListOpen) renderFullScreen5ColList();
+
+        if (showFeedback) {
+          showToast(`Synced ${archiveTracks.length} songs from ${ARCHIVE_IDENTIFIER}`);
+        }
+      } catch (_) {
+        if (showFeedback) {
+          showToast("Archive sync failed — check connection or upload local MP3s");
+        }
+      } finally {
+        if (syncIcon) syncIcon.classList.remove("animate-spin");
+      }
+    }
+
+    // Audio element events
+    onSafe(audio, "timeupdate", () => {
+      const cur = audio.currentTime || 0;
+      const dur = audio.duration || 0;
+      setTextSafe("bottomCurrentTime", formatTime(cur));
+      setTextSafe("bottomDurationTime", formatTime(dur));
+      setTextSafe("fsCurrentTime", formatTime(cur));
+      setTextSafe("fsDurationTime", formatTime(dur));
+
+      if (dur > 0) {
+        const pct = (cur / dur) * 100;
+        const bSeek = byId("bottomSeekBar");
+        const fSeek = byId("fsSeekBar");
+        if (bSeek) bSeek.value = String(pct);
+        if (fSeek) fSeek.value = String(pct);
+      }
+      syncLyricsToTime(cur, false);
+    });
+
+    onSafe(audio, "play", () => {
+      state.isPlaying = true;
+      renderFeaturedAndFullscreen();
+      renderSections();
+      renderQueue();
+      if (state.fullScreenSongListOpen) renderFullScreen5ColList();
+    });
+
+    onSafe(audio, "pause", () => {
+      state.isPlaying = false;
+      renderFeaturedAndFullscreen();
+      renderSections();
+      renderQueue();
+      if (state.fullScreenSongListOpen) renderFullScreen5ColList();
+    });
+
+    onSafe(audio, "ended", () => {
+      playAdjacentTrack(1);
+    });
+
+    onSafe(audio, "error", () => {
+      state.isPlaying = false;
+      renderFeaturedAndFullscreen();
+      renderSections();
+      if (state.fullScreenSongListOpen) renderFullScreen5ColList();
+    });
+
+    // Seek & Volume controls
+    onSafe("bottomSeekBar", "input", (e) => {
+      const dur = audio.duration || 0;
+      if (dur > 0) {
+        audio.currentTime = (parseFloat(e.target.value) / 100) * dur;
+        syncLyricsToTime(audio.currentTime, true);
+      }
+    });
+
+    onSafe("fsSeekBar", "input", (e) => {
+      const dur = audio.duration || 0;
+      if (dur > 0) {
+        audio.currentTime = (parseFloat(e.target.value) / 100) * dur;
+        syncLyricsToTime(audio.currentTime, true);
+      }
+    });
+
+    onSafe("bottomVolumeSlider", "input", (e) => {
+      const val = parseFloat(e.target.value);
+      if (Number.isFinite(val)) {
+        state.volume = val;
+        state.isMuted = val === 0;
+        if (val > 0) state.previousVolumeBeforeMute = val;
+        applyVolumeToAudio();
+      }
+    });
+
+    onSafe("bottomMuteBtn", "click", () => {
+      if (state.isMuted) {
+        state.isMuted = false;
+        state.volume = state.previousVolumeBeforeMute > 0 ? state.previousVolumeBeforeMute : 0.85;
+      } else {
+        state.previousVolumeBeforeMute = state.volume > 0 ? state.volume : 0.85;
+        state.isMuted = true;
+      }
+      applyVolumeToAudio();
+    });
+
+    // Transport & Full-Screen triggers
+    onSafe("featuredPlayBtn", "click", (e) => {
+      e.stopPropagation();
+      togglePlayPause();
+    });
+
+    onSafe("featuredLikeBtn", "click", (e) => {
+      e.stopPropagation();
+      const cur = getCurrentTrack();
+      if (cur) toggleLike(cur.id);
+    });
+
+    onSafe("featuredCardSection", "click", (e) => {
+      if (e.target.closest("#featuredActionGroup")) return;
+      setFullScreenPlayerOpen(true);
+    });
+
+    onSafe("bottomTrackInfoTrigger", "click", () => setFullScreenPlayerOpen(true));
+    onSafe("closeFullScreenBtn", "click", () => setFullScreenPlayerOpen(false));
+    onSafe("bottomPlayPauseBtn", "click", togglePlayPause);
+    onSafe("bottomPrevBtn", "click", () => playAdjacentTrack(-1));
+    onSafe("bottomNextBtn", "click", () => playAdjacentTrack(1));
+    onSafe("fsPlayPauseBtn", "click", togglePlayPause);
+    onSafe("fsPrevBtn", "click", () => playAdjacentTrack(-1));
+    onSafe("fsNextBtn", "click", () => playAdjacentTrack(1));
+
+    onSafe("fsSpeedSelect", "change", (e) => {
+      const rate = parseFloat(e.target.value);
+      if (Number.isFinite(rate) && rate > 0) {
+        state.playbackRate = rate;
+        audio.playbackRate = rate;
+        showToast(`Playback speed: ${rate}x`);
+      }
+    });
+
+    onSafe("fsSleepSelect", "change", (e) => {
+      const mins = parseInt(e.target.value, 10) || 0;
+      state.sleepTimerMinutes = mins;
+      if (state.sleepTimeoutId) {
+        clearTimeout(state.sleepTimeoutId);
+        state.sleepTimeoutId = null;
+      }
+      if (mins > 0) {
+        setTextSafe("fsSleepStatus", `(${mins}m active)`);
+        state.sleepTimeoutId = setTimeout(() => {
+          try { audio.pause(); } catch (_) {}
+          state.isPlaying = false;
+          setTextSafe("fsSleepStatus", "");
+          const sel = byId("fsSleepSelect");
+          if (sel) sel.value = "0";
+          renderFeaturedAndFullscreen();
+          renderSections();
+          showToast("Sleep timer finished — paused");
+        }, mins * 60 * 1000);
+        showToast(`Sleep timer set for ${mins} min`);
+      } else {
+        setTextSafe("fsSleepStatus", "");
+        showToast("Sleep timer off");
+      }
+    });
+
+    // View mode, Search, Random & Archive Sync
+    onSafe("gridViewBtn", "click", () => {
+      state.viewMode = "grid";
+      const gBtn = byId("gridViewBtn");
+      const lBtn = byId("listViewBtn");
+      if (gBtn) gBtn.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#ef233c] text-white flex items-center gap-1 transition";
+      if (lBtn) lBtn.className = "px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1 transition";
+      renderSections();
+    });
+
+    onSafe("listViewBtn", "click", () => {
+      state.viewMode = "list";
+      const gBtn = byId("gridViewBtn");
+      const lBtn = byId("listViewBtn");
+      if (lBtn) lBtn.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#ef233c] text-white flex items-center gap-1 transition";
+      if (gBtn) gBtn.className = "px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1 transition";
+      renderSections();
+    });
+
+    onSafe("centerSearchInput", "input", (e) => {
+      state.searchQuery = e.target.value || "";
+      const rSearch = byId("rightSearchInput");
+      if (rSearch && rSearch.value !== state.searchQuery) rSearch.value = state.searchQuery;
+      toggleClassSafe("clearSearchBtn", "hidden", !state.searchQuery);
+      renderSections();
+    });
+
+    onSafe("rightSearchInput", "input", (e) => {
+      state.searchQuery = e.target.value || "";
+      const cSearch = byId("centerSearchInput");
+      if (cSearch && cSearch.value !== state.searchQuery) cSearch.value = state.searchQuery;
+      toggleClassSafe("clearSearchBtn", "hidden", !state.searchQuery);
+      renderSections();
+    });
+
+    onSafe("clearSearchBtn", "click", () => {
+      state.searchQuery = "";
+      const cSearch = byId("centerSearchInput");
+      const rSearch = byId("rightSearchInput");
+      if (cSearch) cSearch.value = "";
+      if (rSearch) rSearch.value = "";
+      toggleClassSafe("clearSearchBtn", "hidden", true);
+      renderSections();
+    });
+
+    onSafe("clearArtistFilterBtn", "click", () => {
+      state.selectedArtist = "";
+      const badge = byId("activeArtistFilterBadge");
+      if (badge) {
+        badge.classList.add("hidden");
+        badge.classList.remove("inline-flex");
+      }
+      renderPopularArtists();
+      renderSections();
+    });
+
+    onSafe("reshuffleRandomBtn", "click", () => {
+      pickRandomTrackIds(6);
+      renderSections();
+      showToast("Picked new random songs");
+    });
+
+    onSafe("reloadArchiveBtn", "click", () => syncInternetArchiveTracks(true));
+    onSafe("mobileSyncBtn", "click", () => syncInternetArchiveTracks(true));
+
+    // Local audio file upload
+    onSafe("localAudioInput", "change", (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      const newLocalTracks = files.map((file, i) => {
+        const objectUrl = URL.createObjectURL(file);
+        const id = `local_${Date.now()}_${i}_${file.name}`;
+        state.localIds.add(id);
+        return {
+          id,
+          title: cleanTitleFromFilename(file.name),
+          artist: "MSMI MUSIC • Local File",
+          source: "Local File",
+          cover: FALLBACK_COVER,
+          src: objectUrl,
+          lyrics: DEFAULT_LYRICS
+        };
+      });
+
+      state.tracks = [...state.tracks, ...newLocalTracks];
+      setTextSafe("localCountBadge", String(state.localIds.size));
+      saveLiked();
+      markTrackPlayedAndCheckAll(state.currentTrackId);
+      renderSections();
+      renderQueue();
+      if (state.fullScreenSongListOpen) renderFullScreen5ColList();
+      showToast(`Added ${newLocalTracks.length} local song(s)`);
+      e.target.value = "";
+    });
+
     // Tap/Touch Lyrics Bar Above Playcard to Expand/Collapse (ignoring control buttons)
-    document.getElementById("lyricsDockBar").addEventListener("click", (e) => {
+    onSafe("lyricsDockBar", "click", (e) => {
       if (e.target.closest("#lyricsControlsCluster button")) return;
       toggleLyricsDockExpanded();
     });
-    document.getElementById("lyricsDockBar").addEventListener("keydown", (e) => {
+
+    onSafe("lyricsDockBar", "keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         toggleLyricsDockExpanded();
       }
     });
 
-    document.getElementById("lyricOffsetDownBtn").addEventListener("click", (e) => {
+    onSafe("lyricOffsetDownBtn", "click", (e) => {
       e.stopPropagation();
       state.lyricOffsetSec = Math.max(-2.0, Number((state.lyricOffsetSec - 0.5).toFixed(1)));
       updateLyricOffsetLabel();
       showToast(`Lyrics sync offset: ${state.lyricOffsetSec.toFixed(1)}s`);
     });
 
-    document.getElementById("lyricOffsetUpBtn").addEventListener("click", (e) => {
+    onSafe("lyricOffsetUpBtn", "click", (e) => {
       e.stopPropagation();
       state.lyricOffsetSec = Math.min(2.0, Number((state.lyricOffsetSec + 0.5).toFixed(1)));
       updateLyricOffsetLabel();
       showToast(`Lyrics sync offset: ${state.lyricOffsetSec.toFixed(1)}s`);
     });
 
-    document.getElementById("lyricFontToggleBtn").addEventListener("click", (e) => {
+    onSafe("lyricFontToggleBtn", "click", (e) => {
       e.stopPropagation();
       state.largeLyricsFont = !state.largeLyricsFont;
-      document.getElementById("lyricFontToggleBtn").classList.toggle("text-[#ef233c]", state.largeLyricsFont);
+      toggleClassSafe("lyricFontToggleBtn", "text-[#ef233c]", state.largeLyricsFont);
       syncLyricsToTime(audio.currentTime || 0, true);
       showToast(state.largeLyricsFont ? "Large lyrics text" : "Standard lyrics text");
     });
 
     // Full-Screen 5-Column Song List Open & Close
-    document.getElementById("sidebarFullscreenListBtn").addEventListener("click", () => setFullScreenSongListOpen(true));
-    document.getElementById("open5ColFullscreenBtn").addEventListener("click", () => setFullScreenSongListOpen(true));
-    document.getElementById("close5ColFullscreenBtn").addEventListener("click", () => setFullScreenSongListOpen(false));
+    onSafe("sidebarFullscreenListBtn", "click", () => setFullScreenSongListOpen(true));
+    onSafe("open5ColFullscreenBtn", "click", () => setFullScreenSongListOpen(true));
+    onSafe("close5ColFullscreenBtn", "click", () => setFullScreenSongListOpen(false));
 
     // Batch Downloads, Playlist Download, Multi-Select & Played All Reset
-    document.getElementById("downloadAllSongsBtn").addEventListener("click", () => downloadTracksBatch(state.tracks, "songs"));
-    document.getElementById("fullListDownloadAllBtn").addEventListener("click", () => downloadTracksBatch(state.tracks, "songs"));
-    document.getElementById("downloadPlaylistBtn").addEventListener("click", () => downloadPlaylistM3U(state.tracks, "MSMI-MUSIC-Archive"));
-    document.getElementById("fullListPlaylistBtn").addEventListener("click", () => downloadPlaylistM3U(state.tracks, "MSMI-MUSIC-Archive"));
-    document.getElementById("featuredDownloadBtn").addEventListener("click", (e) => {
+    onSafe("downloadAllSongsBtn", "click", () => downloadTracksBatch(state.tracks, "songs"));
+    onSafe("fullListDownloadAllBtn", "click", () => downloadTracksBatch(state.tracks, "songs"));
+    onSafe("downloadPlaylistBtn", "click", () => downloadPlaylistM3U(state.tracks, "MSMI-MUSIC-Archive"));
+    onSafe("fullListPlaylistBtn", "click", () => downloadPlaylistM3U(state.tracks, "MSMI-MUSIC-Archive"));
+    onSafe("featuredDownloadBtn", "click", (e) => {
       e.stopPropagation();
       const cur = getCurrentTrack();
       if (cur) downloadTrackById(cur.id);
     });
 
-    document.getElementById("multiSelectToggleBtn").addEventListener("click", () => {
+    onSafe("multiSelectToggleBtn", "click", () => {
       state.multiSelectMode = !state.multiSelectMode;
       if (!state.multiSelectMode) state.selectedTrackIds.clear();
-      document.getElementById("multiSelectToggleBtn").classList.toggle("border-[#ef233c]", state.multiSelectMode);
+      toggleClassSafe("multiSelectToggleBtn", "border-[#ef233c]", state.multiSelectMode);
       renderSections();
     });
 
-    document.getElementById("selectAllVisibleBtn").addEventListener("click", () => {
+    onSafe("selectAllVisibleBtn", "click", () => {
       state.tracks.forEach((t) => state.selectedTrackIds.add(t.id));
       renderSections();
     });
 
-    document.getElementById("downloadSelectedBtn").addEventListener("click", () => {
+    onSafe("downloadSelectedBtn", "click", () => {
       const selected = state.tracks.filter((t) => state.selectedTrackIds.has(t.id));
       downloadTracksBatch(selected, "selected songs");
     });
 
-    document.getElementById("downloadBatchPlaylistBtn").addEventListener("click", () => {
+    onSafe("downloadBatchPlaylistBtn", "click", () => {
       const selected = state.tracks.filter((t) => state.selectedTrackIds.has(t.id));
       downloadPlaylistM3U(selected.length ? selected : state.tracks, "MSMI-Selected-Playlist");
     });
 
-    document.getElementById("removeSelectedBtn").addEventListener("click", () => {
+    onSafe("removeSelectedBtn", "click", () => {
       const ids = [...state.selectedTrackIds];
       if (!ids.length) return;
       ids.forEach((id) => removeTrackById(id));
@@ -1053,26 +2015,26 @@
       renderSections();
     });
 
-    document.getElementById("resetPlayedProgressBtn").addEventListener("click", () => {
+    onSafe("resetPlayedProgressBtn", "click", () => {
       state.playedTrackIds.clear();
-      localStorage.removeItem("msmi_played_ids");
+      try { localStorage.removeItem("msmi_played_ids"); } catch (_) {}
       markTrackPlayedAndCheckAll("");
       showToast("Played All Songs tracker reset");
     });
 
     // Long-Press / Context Menu Actions
-    document.getElementById("closeSongOptionsBtn").addEventListener("click", closeSongOptionsMenu);
-    document.getElementById("songOptionsModal").addEventListener("click", (e) => {
+    onSafe("closeSongOptionsBtn", "click", closeSongOptionsMenu);
+    onSafe("songOptionsModal", "click", (e) => {
       if (e.target.id === "songOptionsModal") closeSongOptionsMenu();
     });
 
-    document.getElementById("ctxPlayNowBtn").addEventListener("click", () => {
+    onSafe("ctxPlayNowBtn", "click", () => {
       const id = state.contextTrackId;
       closeSongOptionsMenu();
       if (id) playTrackById(id);
     });
 
-    document.getElementById("ctxPlayNextBtn").addEventListener("click", () => {
+    onSafe("ctxPlayNextBtn", "click", () => {
       const id = state.contextTrackId;
       const track = state.tracks.find((t) => t.id === id);
       closeSongOptionsMenu();
@@ -1083,26 +2045,26 @@
       }
     });
 
-    document.getElementById("ctxFavBtn").addEventListener("click", () => {
+    onSafe("ctxFavBtn", "click", () => {
       const id = state.contextTrackId;
       closeSongOptionsMenu();
       if (id) toggleLike(id);
     });
 
-    document.getElementById("ctxDownloadBtn").addEventListener("click", () => {
+    onSafe("ctxDownloadBtn", "click", () => {
       const id = state.contextTrackId;
       closeSongOptionsMenu();
       if (id) downloadTrackById(id);
     });
 
-    document.getElementById("ctxPlaylistBtn").addEventListener("click", () => {
+    onSafe("ctxPlaylistBtn", "click", () => {
       const id = state.contextTrackId;
       const track = state.tracks.find((t) => t.id === id);
       closeSongOptionsMenu();
       if (track) downloadPlaylistM3U([track], track.title);
     });
 
-    document.getElementById("ctxLyricsBtn").addEventListener("click", () => {
+    onSafe("ctxLyricsBtn", "click", () => {
       const id = state.contextTrackId;
       closeSongOptionsMenu();
       if (id) {
@@ -1111,12 +2073,24 @@
       }
     });
 
-    document.getElementById("ctxRemoveBtn").addEventListener("click", () => {
+    onSafe("ctxRemoveBtn", "click", () => {
       const id = state.contextTrackId;
       closeSongOptionsMenu();
       if (id) removeTrackById(id);
     });
-// ... existing code ...
+
+    // Sidebar navigation buttons
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      onSafe(btn, "click", () => {
+        const nav = btn.getAttribute("data-nav") || "home";
+        state.activeNav = nav;
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          const active = b.getAttribute("data-nav") === nav;
+          b.classList.toggle("bg-[#ef233c]/15", active);
+          b.classList.toggle("text-white", active);
+          b.classList.toggle("border", active);
+          b.classList.toggle("border-[#ef233c]/40", active);
+        });
         const titles = {
           home: "MSMI MUSIC",
           search: "Search Archive",
@@ -1124,23 +2098,39 @@
           liked: "Liked Songs",
           local: "Local Files"
         };
-        document.getElementById("stageTitle").textContent = titles[nav] || "MSMI MUSIC";
-        if (nav === "search") document.getElementById("centerSearchInput").focus();
+        setTextSafe("stageTitle", titles[nav] || "MSMI MUSIC");
+        if (nav === "search") {
+          const sInput = byId("centerSearchInput");
+          if (sInput) sInput.focus();
+        }
         renderSections();
       });
     });
-// ... existing code ...
-    // Initial Boot Sequence (Strictly msmimusic_202612 + local/offline files)
-    saveLiked();
-    markTrackPlayedAndCheckAll("");
-    updateLyricOffsetLabel();
-    applyVolumeToAudio();
-    renderPopularArtists();
-    renderFeaturedAndFullscreen();
-    renderLyricsLines(DEFAULT_LYRICS);
-    renderSections();
-    renderQueue();
-    syncInternetArchiveTracks(false);
+
+    // Escape key closes modals safely
+    onSafe(document, "keydown", (e) => {
+      if (e.key === "Escape") {
+        closeSongOptionsMenu();
+        setFullScreenPlayerOpen(false);
+        if (state.fullScreenSongListOpen) setFullScreenSongListOpen(false);
+      }
+    });
+
+    // Initial Boot Sequence wrapped safely so no single failure halts initialization
+    function bootApp() {
+      try { saveLiked(); } catch (_) {}
+      try { markTrackPlayedAndCheckAll(""); } catch (_) {}
+      try { updateLyricOffsetLabel(); } catch (_) {}
+      try { applyVolumeToAudio(); } catch (_) {}
+      try { renderPopularArtists(); } catch (_) {}
+      try { renderFeaturedAndFullscreen(); } catch (_) {}
+      try { renderLyricsLines(DEFAULT_LYRICS); } catch (_) {}
+      try { renderSections(); } catch (_) {}
+      try { renderQueue(); } catch (_) {}
+      try { syncInternetArchiveTracks(false); } catch (_) {}
+    }
+
+    bootApp();
   </script>
 </body>
 </html>
