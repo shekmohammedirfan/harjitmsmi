@@ -1,7 +1,7 @@
 {
-  "name": "MSMI Music Pro",
+  "name": "MSMI Music Turbo",
   "short_name": "MSMI Music",
-  "description": "Spotify-style Offline & Cloud Music Player with Equalizer",
+  "description": "High-Speed Offline & Cloud Music Player with Turbo Download Engine",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
